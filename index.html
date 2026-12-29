@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>CRIMSONTIDE 2027</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#512D6D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CRIMSONTIDE">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+/*
+  A look of its own — 후보 세 가지:
+  1) 네이버 카페 게시판 출력물 — 흰 종이, 괘선, 잉크 글씨
+  2) 불 켜진 안양종합운동장 — 짙은 퍼플 관중석, 흰 피치 라인, 크림슨 응원 깃발
+  3) 경기일 프로그램 북 — 크림색 종이, 퍼플 표지, 크림슨 스탬프
+  고른 것: 불 켜진 안양종합운동장. FC안양 퍼플(#512D6D) 마스트헤드와 시즌 보드에 흰 야드라인 패턴,
+  CRIMSONTIDE 크림슨(#B91C1C)은 포인트(2027 배지·필독·패배 배지·강조)로만 쓴다.
+  바탕은 연한 라벤더 콘크리트(#F2F0F5), 카드·게시판은 흰 종이. 글씨는 Pretendard(본문)와
+  Barlow Condensed(숫자·라틴 워드마크). 모바일에서는 가장자리까지, 넓은 화면에서는 1120px 중앙 정렬.
+*/
+
+:root {
+  color-scheme: light;
+  --purple: #512D6D;
+  --purple-fill: #512D6D;
+  --purple-deep: #3B1F52;
+  --purple-ink: #512D6D;
+  --purple-soft: #EFE8F6;
+  --purple-ring: rgb(81 45 109 / .18);
+  --crimson: #B91C1C;
+  --crimson-deep: #9E1B32;
+  --crimson-ink: #B91C1C;
+  --crimson-soft: #FBEDED;
+  --ground: #F2F0F5;
+  --card: #FFFFFF;
+  --fill: #F4F2F8;
+  --line: #E3DFE9;
+  --text: #1A1720;
+  --quiet: #5E5868;
+  --chip-on: #512D6D;
+  --chip-on-text: #FFFFFF;
+  --inverse-bg: #1F1628;
+  --inverse-text: #FFFFFF;
+  --win-bg: #512D6D;
+  --win-text: #FFFFFF;
+  --loss-bg: #B91C1C;
+  --loss-text: #FFFFFF;
+  --ig-tint: #FBEEF2;
+  --kk-tint: #FFF8D6;
+  --shadow: 0 14px 34px rgb(46 22 66 / .10);
+  --shadow-sm: 0 2px 10px rgb(46 22 66 / .06);
+  --error: #B3261E;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --purple: #512D6D;
+    --purple-fill: #6A4192;
+    --purple-deep: #2B163C;
+    --purple-ink: #CDA9EE;
+    --purple-soft: rgb(81 45 109 / .36);
+    --purple-ring: rgb(205 169 238 / .22);
+    --crimson: #B91C1C;
+    --crimson-deep: #9E1B32;
+    --crimson-ink: #FF8F86;
+    --crimson-soft: rgb(185 28 28 / .22);
+    --ground: #0E0C12;
+    --card: #18151D;
+    --fill: #221E29;
+    --line: #322C3A;
+    --text: #F3F1F6;
+    --quiet: #B4AEC0;
+    --chip-on: #7B52A3;
+    --chip-on-text: #FFFFFF;
+    --inverse-bg: #EDE9F3;
+    --inverse-text: #1A1720;
+    --win-bg: #6A4192;
+    --win-text: #FFFFFF;
+    --loss-bg: #B91C1C;
+    --loss-text: #FFFFFF;
+    --ig-tint: #251A27;
+    --kk-tint: #252214;
+    --shadow: 0 14px 34px rgb(0 0 0 / .45);
+    --shadow-sm: 0 2px 10px rgb(0 0 0 / .32);
+    --error: #FF9C93;
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -.005em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  min-height: 100vh;
+}
+body.modal-open { overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--purple-ink); outline-offset: 2px; }
+
+/* ---------- masthead ---------- */
+.masthead {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 150% at 88% -30%, rgb(185 28 28 / .55) 0%, rgb(185 28 28 / 0) 55%),
+    linear-gradient(135deg, #3B1F52 0%, #512D6D 55%, #2B163C 100%);
+  color: #fff;
+  padding-top: env(safe-area-inset-top);
+}
+.masthead::after {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 36px, rgb(255 255 255 / .045) 36px 37px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 15%, #000 95%);
+  mask-image: linear-gradient(90deg, transparent 15%, #000 95%);
+}
+.masthead-in {
+  position: relative; z-index: 1;
+  max-width: 1120px; margin: 0 auto;
+  padding: 18px 16px 20px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px;
+}
+.brand {
+  display: flex; align-items: center; gap: 13px;
+}
+.brand-logo {
+  width: 56px; height: 56px; border-radius: 14px;
+  object-fit: contain; background: #fff; padding: 3px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .28);
+  flex-shrink: 0;
+}
+.brand-text { min-width: 0; }
+.wordmark {
+  font-family: 'Barlow Condensed', Pretendard, sans-serif;
+  font-weight: 800; font-size: 34px; line-height: .95; letter-spacing: .02em;
+  display: flex; align-items: center; gap: 8px;
+}
+.wordmark .yr {
+  background: var(--crimson-deep); color: #fff;
+  font-size: .62em; padding: 3px 8px 2px; border-radius: 6px; letter-spacing: .04em;
+}
+.tagline { margin: 6px 0 0; font-size: 13px; color: rgb(255 255 255 / .76); font-weight: 600; }
+.masthead-next {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgb(255 255 255 / .09); border: 1px solid rgb(255 255 255 / .12);
+  border-radius: 12px; padding: 8px 12px;
+  font-size: 12.5px; font-weight: 600; color: rgb(255 255 255 / .84);
+}
+.masthead-next b { font-weight: 800; color: #FFD0D6; }
+
+/* ---------- layout ---------- */
+.app {
+  max-width: 1120px; margin: 0 auto;
+  padding: 18px 16px calc(112px + env(safe-area-inset-bottom));
+}
+.panel { display: none; min-width: 0; }
+.panel.active { display: block; animation: fadeIn .18s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.panel-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 10px 12px; flex-wrap: wrap; margin: 2px 2px 14px;
+}
+.panel-head h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.panel-head .sub { margin: 4px 0 0; color: var(--quiet); font-size: 13px; }
+.head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; padding: 0 15px; border-radius: 999px;
+  background: var(--purple-fill); color: #fff; font-weight: 800; font-size: 13.5px;
+  box-shadow: 0 6px 16px rgb(81 45 109 / .26);
+  transition: transform .12s ease, filter .12s ease;
+  white-space: nowrap;
+}
+.btn-primary svg { width: 17px; height: 17px; }
+.btn-primary:active { transform: scale(.97); filter: brightness(1.08); }
+
+.admin-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--purple-ink);
+  font-size: 13px; font-weight: 800; white-space: nowrap; max-width: 100%;
+  transition: transform .12s ease, background .12s ease;
+}
+.admin-btn svg { width: 16px; height: 16px; flex: none; }
+.admin-btn span { overflow: hidden; text-overflow: ellipsis; }
+.admin-btn:active { transform: scale(.97); }
+.admin-btn.is-authed { background: var(--purple-fill); border-color: transparent; color: #fff; }
+
+/* ---------- notice board ---------- */
+.board-tabs {
+  display: flex; gap: 0; border-bottom: 1px solid var(--line);
+  margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; min-width: 0;
+}
+.board-tabs::-webkit-scrollbar { display: none; }
+.btab {
+  flex: 1; min-width: 74px; min-height: 46px; padding: 0 10px;
+  font-size: 14px; font-weight: 700; color: var(--quiet);
+  position: relative; white-space: nowrap; background: none;
+}
+.btab.active { color: var(--purple-ink); font-weight: 800; }
+.btab.active::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px;
+  height: 3px; border-radius: 3px 3px 0 0; background: var(--purple-ink);
+}
+
+.search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.search-wrap { position: relative; flex: 1; min-width: 0; }
+.search-input {
+  width: 100%; min-height: 46px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card);
+  padding: 0 42px 0 14px; font-size: 16px; color: var(--text);
+}
+.search-input::placeholder { color: var(--quiet); opacity: 1; }
+.search-input:focus { outline: none; border-color: var(--purple-ink); box-shadow: 0 0 0 3px var(--purple-ring); }
+.search-icon {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  width: 19px; height: 19px; color: var(--quiet); pointer-events: none;
+}
+.search-clear {
+  flex: none; min-height: 46px; padding: 0 13px; border-radius: 14px;
+  background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 700;
+}
+
+.board-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.must-read { border-bottom: 1px solid var(--line); }
+.must-read-head {
+  display: flex; align-items: center; gap: 6px;
+  padding: 12px 16px 4px; font-size: 12.5px; font-weight: 800; color: var(--crimson-ink);
+}
+.must-read-head svg { width: 14px; height: 14px; }
+.board-count { font-size: 12.5px; color: var(--quiet); padding: 10px 4px 8px; font-weight: 600; }
+
+.post-row {
+  display: flex; flex-direction: column; gap: 5px;
+  width: 100%; text-align: left; padding: 13px 16px; min-height: 58px;
+  border-bottom: 1px solid var(--line);
+  background: transparent; color: var(--text);
+  transition: background .12s ease;
+}
+.post-row:last-child { border-bottom: none; }
+.post-row:active { background: var(--fill); }
+.post-row.is-pinned { background: var(--crimson-soft); }
+.post-row-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 5px; min-width: 0; }
+.cat-prefix { font-weight: 800; font-size: 13.5px; color: var(--purple-ink); white-space: nowrap; }
+.cat-prefix[data-cat="선수단"] { color: var(--quiet); }
+.cat-prefix[data-cat="티켓·관전"] { color: var(--crimson-ink); }
+.post-row-title { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+.post-row.is-pinned .post-row-title { font-weight: 800; }
+.post-row-cmt { font-size: 13px; font-weight: 800; color: var(--crimson-ink); }
+.pin-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: var(--crimson); color: #fff;
+  font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; line-height: 1.5;
+  white-space: nowrap;
+}
+.pin-badge svg { width: 11px; height: 11px; }
+.post-row-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px;
+  font-size: 12.5px; color: var(--quiet);
+}
+.post-row-author { font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.staff-badge {
+  display: inline-block; font-size: 10.5px; font-weight: 800; line-height: 1.55;
+  padding: 1px 6px; border-radius: 6px; background: var(--purple-fill); color: #fff;
+  vertical-align: 1px; white-space: nowrap;
+}
+.sep { color: var(--quiet); }
+
+.empty {
+  padding: 36px 16px; text-align: center; color: var(--quiet); font-size: 14px;
+  background: var(--card); border: 1px dashed var(--line); border-radius: 18px;
+}
+.board-card .empty { border: none; border-radius: 0; background: transparent; }
+
+/* ---------- notice detail ---------- */
+.detail-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 2px;
+  min-height: 44px; padding: 0 12px 0 4px; border-radius: 12px;
+  font-size: 14px; font-weight: 700; color: var(--text);
+}
+.back-btn svg { width: 20px; height: 20px; }
+.back-btn:active { background: var(--fill); }
+
+.post-view {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 18px 16px 12px; box-shadow: var(--shadow-sm);
+}
+.post-view-cat { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.post-view-cat .cat-prefix { font-size: 15px; }
+.post-view-title { margin: 0 0 12px; font-size: 21px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.post-view-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  font-size: 13px; color: var(--quiet);
+  padding-bottom: 14px; border-bottom: 1px solid var(--line);
+}
+.view-author { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: var(--text); }
+.post-view-body {
+  margin: 16px 0 18px; font-size: 15px; line-height: 1.85;
+  white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text);
+}
+.post-view-actions {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  border-top: 1px solid var(--line); padding-top: 8px; margin: 0 -6px -4px;
+}
+.post-view-lock {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  border-top: 1px solid var(--line); padding-top: 10px;
+  font-size: 12.5px; color: var(--quiet);
+}
+.mini-auth-btn {
+  min-height: 44px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--purple-ink); background: transparent; color: var(--purple-ink);
+  font-size: 13px; font-weight: 800;
+}
+.text-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; padding: 0 10px; border-radius: 10px;
+  font-size: 13px; font-weight: 700; color: var(--quiet);
+  transition: background .12s ease;
+}
+.text-btn svg { width: 16px; height: 16px; }
+.text-btn:active { background: var(--fill); }
+.text-btn.active { color: var(--purple-ink); }
+.text-btn.danger { color: var(--crimson-ink); }
+.text-btn.danger.confirming { background: var(--crimson); color: #fff; }
+.text-btn.on-dark { color: #fff; }
+
+.comments {
+  margin-top: 14px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 20px; padding: 16px; box-shadow: var(--shadow-sm);
+}
+.comments-title { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+.comments-title span { color: var(--crimson-ink); }
+.comment-list { list-style: none; margin: 0 0 10px; padding: 0; }
+.comment-empty { padding: 6px 0 14px; color: var(--quiet); font-size: 13.5px; }
+.comment-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.comment-item:last-child { border-bottom: none; }
+.comment-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 13px; margin-bottom: 2px; }
+.comment-head b { font-weight: 800; font-size: 13.5px; }
+.comment-time { color: var(--quiet); font-size: 12px; }
+.comment-del {
+  margin: -10px -4px -10px auto; min-height: 44px; padding: 0 8px;
+  font-size: 12px; font-weight: 700; color: var(--crimson-ink);
+}
+.comment-del.confirming { color: #fff; background: var(--crimson); border-radius: 10px; margin-left: auto; }
+.comment-text { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.comment-form { display: flex; gap: 8px; margin-top: 4px; }
+.comment-input {
+  flex: 1; min-width: 0; min-height: 46px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--fill); padding: 0 13px; font-size: 16px;
+}
+.comment-input::placeholder { color: var(--quiet); opacity: 1; }
+.comment-input:focus { outline: none; border-color: var(--purple-ink); box-shadow: 0 0 0 3px var(--purple-ring); }
+.comment-send {
+  flex: none; min-height: 46px; padding: 0 16px; border-radius: 14px;
+  background: var(--purple-fill); color: #fff; font-weight: 800; font-size: 13.5px;
+}
+.comment-send:active { filter: brightness(1.1); }
+
+/* ---------- notice write ---------- */
+.write-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.write-head h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.write-author { margin-left: auto; font-size: 12.5px; color: var(--quiet); }
+.write-form {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 16px; box-shadow: var(--shadow-sm);
+}
+.write-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; }
+.write-meta-row .field { margin-bottom: 0; }
+.field-inline { flex-direction: row; align-items: center; gap: 8px; }
+.field-inline select { min-height: 44px; width: auto; padding: 0 36px 0 12px; }
+.title-input { min-height: 52px !important; font-size: 17px !important; font-weight: 700; }
+.body-input { min-height: 260px !important; font-size: 16px !important; line-height: 1.75; padding-bottom: 28px !important; }
+.editor-wrap { position: relative; }
+.editor-count { position: absolute; right: 13px; bottom: 9px; font-size: 11.5px; color: var(--quiet); pointer-events: none; }
+.write-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+/* ---------- schedule ---------- */
+.sched-notice {
+  display: flex; gap: 10px; background: var(--purple-soft);
+  border: 1px solid var(--line); border-radius: 18px;
+  padding: 14px 14px 8px; margin-bottom: 14px; color: var(--text);
+}
+.sched-notice-icon { flex: none; width: 22px; height: 22px; color: var(--purple-ink); margin-top: 1px; }
+.sched-notice-icon svg { width: 22px; height: 22px; display: block; }
+.sched-notice-text { min-width: 0; }
+.sched-notice-text b { display: block; font-size: 14.5px; font-weight: 800; margin-bottom: 2px; }
+.sched-notice-text p { margin: 0 0 2px; font-size: 13px; line-height: 1.6; color: var(--quiet); }
+.inline-link {
+  display: inline-flex; align-items: center; gap: 2px; min-height: 44px;
+  font-size: 13px; font-weight: 800; color: var(--purple-ink);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.inline-link svg { width: 16px; height: 16px; }
+
+.season-board {
+  position: relative; overflow: hidden; border-radius: 22px;
+  padding: 18px 18px 16px; margin-bottom: 12px; color: #fff;
+  background:
+    radial-gradient(120% 130% at 100% -10%, rgb(185 28 28 / .45), transparent 55%),
+    linear-gradient(140deg, #3B1F52 0%, #512D6D 55%, #2C163E 100%);
+  box-shadow: 0 14px 30px rgb(46 22 66 / .28);
+}
+.season-board::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 36px, rgb(255 255 255 / .05) 36px 37px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+}
+.season-board > * { position: relative; z-index: 1; }
+.board-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.board-label { font-size: 13px; font-weight: 800; color: #fff; }
+.board-src { font-size: 11.5px; color: rgb(255 255 255 / .68); }
+.board-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px;
+  padding-bottom: 14px; border-bottom: 1px solid rgb(255 255 255 / .14);
+}
+.bstat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.bstat b { font-family: 'Barlow Condensed', Pretendard, sans-serif; font-size: 32px; line-height: 1; font-weight: 800; letter-spacing: .01em; }
+.bstat span { font-size: 11.5px; color: rgb(255 255 255 / .68); font-weight: 600; }
+.bstat.record { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; padding-top: 2px; }
+.bstat.record b { font-size: 21px; line-height: 1.2; letter-spacing: .01em; }
+.board-next { margin-top: 12px; }
+.next-label { display: block; font-size: 11.5px; font-weight: 800; color: #FFC2CB; margin-bottom: 2px; }
+.next-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.next-dday { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: .02em; }
+.next-opp { font-size: 16px; font-weight: 800; }
+.next-meta { display: block; font-size: 12.5px; color: rgb(255 255 255 / .72); margin-top: 3px; }
+
+.sched-filters { margin-bottom: 6px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; min-width: 0; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); color: var(--quiet);
+  font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+  white-space: nowrap; transition: transform .1s ease, background .12s ease, color .12s ease;
+}
+.chip:active { transform: scale(.96); }
+.chip.active { background: var(--chip-on); border-color: var(--chip-on); color: var(--chip-on-text); }
+
+.game-grid { display: grid; grid-template-columns: 1fr; gap: 10px; min-width: 0; }
+@media (min-width: 800px) {
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+.month-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 8px 2px 0; font-size: 14px; font-weight: 800; color: var(--text); }
+.month-head:first-child { margin-top: 0; }
+.month-head i { flex: 1; height: 1px; background: var(--line); }
+
+.game-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 13px 14px 10px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.game-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; }
+.game-date { font-family: 'Barlow Condensed', Pretendard, sans-serif; font-size: 15.5px; font-weight: 700; letter-spacing: .02em; color: var(--text); }
+.hv { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; line-height: 1.5; }
+.hv.home { background: var(--purple-soft); color: var(--purple-ink); }
+.hv.away { background: var(--fill); color: var(--quiet); }
+.comp-tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--quiet); line-height: 1.5; }
+.round-tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--purple-soft); color: var(--purple-ink); line-height: 1.5; }
+.res-badge { margin-left: auto; min-width: 28px; text-align: center; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 8px; line-height: 1.5; }
+.res-win { background: var(--win-bg); color: var(--win-text); }
+.res-draw { background: var(--fill); color: var(--quiet); }
+.res-loss { background: var(--loss-bg); color: var(--loss-text); }
+
+.game-matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.team-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; line-height: 1.3; }
+.team-name.self { text-align: right; }
+.team-name.opp { text-align: left; }
+.score-box {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 74px; padding: 5px 10px; border-radius: 12px; background: var(--fill);
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1; letter-spacing: .02em;
+}
+.score-box i { font-style: normal; color: var(--quiet); font-size: 18px; }
+.score-box.vs { font-size: 16px; color: var(--quiet); letter-spacing: .06em; }
+@media (min-width: 800px) { .team-name { font-size: 15.5px; } }
+
+.game-venue { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--quiet); margin: 0; }
+.game-venue svg { width: 14px; height: 14px; flex: none; }
+
+.game-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 9px; }
+.seg { display: inline-flex; align-items: center; gap: 5px; }
+.seg-label { font-size: 12px; font-weight: 700; color: var(--quiet); margin-right: 1px; }
+.seg-btn {
+  min-height: 44px; padding: 0 12px; border-radius: 12px;
+  background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: transform .1s ease, background .12s ease;
+}
+.seg-btn svg { width: 15px; height: 15px; }
+.seg-btn:active { transform: scale(.96); }
+.seg-btn.on { background: var(--purple-fill); color: #fff; }
+.seg-btn.on.done { background: var(--crimson); color: #fff; }
+.memo-input {
+  flex: 1 1 140px; min-width: 0; min-height: 44px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--fill); padding: 0 12px; font-size: 16px; color: var(--text);
+}
+.memo-input::placeholder { color: var(--quiet); opacity: 1; }
+.memo-input:focus { outline: none; border-color: var(--purple-ink); box-shadow: 0 0 0 3px var(--purple-ring); }
+.game-admin { display: flex; justify-content: flex-end; gap: 2px; margin: -6px -6px -4px 0; }
+
+/* ---------- SNS hub ---------- */
+.sns-hub { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+@media (min-width: 720px) { .sns-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+.sns-card {
+  display: flex; align-items: center; gap: 14px; min-height: 96px;
+  padding: 18px 16px; border-radius: 22px; border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm); text-decoration: none; color: var(--text);
+  transition: transform .12s ease, box-shadow .12s ease; min-width: 0;
+}
+.sns-card:active { transform: scale(.985); }
+.sns-card.ig { background: linear-gradient(150deg, var(--ig-tint) 0%, var(--card) 62%); }
+.sns-card.kk { background: linear-gradient(150deg, var(--kk-tint) 0%, var(--card) 62%); }
+.sns-icon { flex: none; width: 60px; height: 60px; display: block; }
+.sns-icon svg { width: 60px; height: 60px; display: block; }
+.sns-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sns-name { font-family: 'Barlow Condensed', Pretendard, sans-serif; font-size: 25px; font-weight: 800; letter-spacing: .01em; line-height: 1.1; }
+.sns-sub { font-size: 12.5px; color: var(--quiet); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.sns-arrow { flex: none; width: 22px; height: 22px; color: var(--quiet); }
+.sns-arrow svg { width: 22px; height: 22px; display: block; }
+
+.aux-link {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 52px; padding: 6px 14px; border-radius: 16px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  text-decoration: none; font-size: 13.5px; font-weight: 700; text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.aux-link svg { width: 17px; height: 17px; color: var(--quiet); flex: none; }
+.aux-link:active { background: var(--fill); }
+
+/* ---------- map panel ---------- */
+.club-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.club-tabs::-webkit-scrollbar { display: none; }
+.club-tab {
+  flex: none; min-height: 38px; padding: 0 13px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line);
+  font-size: 13px; font-weight: 700; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background .14s ease, color .14s ease, border-color .14s ease;
+}
+.club-tab.active {
+  background: var(--purple-fill); border-color: var(--purple-fill); color: #fff;
+}
+.club-tab .up-dot {
+  font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+  background: var(--crimson-soft); color: var(--crimson-ink);
+}
+.club-tab.active .up-dot { background: rgb(255 255 255 / .22); color: #fff; }
+.stadium-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.stadium-head {
+  padding: 16px 18px 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.stadium-club {
+  font-size: 12px; font-weight: 800; color: var(--purple-ink); margin-bottom: 4px;
+  display: flex; align-items: center; gap: 6px;
+}
+.stadium-tag {
+  font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+  background: var(--crimson-soft); color: var(--crimson-ink);
+}
+.stadium-name { margin: 0; font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -.01em; }
+.stadium-addr { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.stadium-map-wrap { background: var(--fill); min-height: 260px; }
+.stadium-map-wrap iframe { display: block; width: 100%; height: 260px; border: 0; }
+.stadium-foot {
+  padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.stadium-note { font-size: 12.5px; color: var(--quiet); font-weight: 600; }
+.stadium-links {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.stadium-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 40px; padding: 0 8px; border-radius: 10px;
+  font-size: 12.5px; font-weight: 800; text-decoration: none;
+  border: 1px solid var(--line);
+}
+.stadium-link.naver { background: #03C75A; border-color: #03C75A; color: #fff; }
+.stadium-link.kakao { background: #FEE500; border-color: #E5CD00; color: #3C1E1E; }
+.stadium-link.google { background: var(--card); border-color: var(--line); color: var(--text); }
+.stadium-link svg { width: 13px; height: 13px; flex: none; }
+
+/* ---------- tab bar ---------- */
+.tabbar {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 100%; max-width: 560px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--card);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  z-index: 50;
+}
+@media (min-width: 720px) {
+  .tabbar {
+    bottom: 14px; width: min(520px, calc(100% - 32px));
+    border: 1px solid var(--line); border-radius: 22px;
+    padding: 6px; box-shadow: 0 14px 34px rgb(0 0 0 / .18);
+  }
+}
+.tab-btn {
+  min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 16px; color: var(--quiet); font-size: 12px; font-weight: 700; letter-spacing: -.01em;
+  transition: transform .12s ease, background .12s ease, color .12s ease;
+}
+.tab-btn svg { width: 22px; height: 22px; }
+.tab-btn:active { transform: scale(.96); }
+.tab-btn[aria-selected="true"] { background: var(--purple-fill); color: #fff; }
+
+/* ---------- modals ---------- */
+.modal-layer {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgb(14 8 20 / .58);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .18s ease, visibility 0s linear .18s;
+}
+.modal-layer.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
+.modal-sheet {
+  width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+  background: var(--card); color: var(--text);
+  border-radius: 24px 24px 0 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  transform: translateY(20px); transition: transform .2s ease-out;
+  box-shadow: 0 -10px 40px rgb(0 0 0 / .25);
+}
+.modal-layer.open .modal-sheet { transform: none; }
+@media (min-width: 640px) {
+  .modal-layer { align-items: center; padding: 24px; }
+  .modal-sheet { border-radius: 24px; padding: 22px; }
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.modal-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.modal-close { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--quiet); flex: none; }
+.modal-close svg { width: 20px; height: 20px; }
+.modal-close:active { background: var(--fill); }
+.modal-desc { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: var(--quiet); }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; min-width: 0; }
+.field label, .field .field-label { font-size: 13px; font-weight: 700; color: var(--text); }
+.field input[type="text"], .field input[type="password"], .field input[type="date"],
+.field input[type="time"], .field input[type="number"], .field select, .field textarea {
+  width: 100%; min-height: 46px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--fill);
+  padding: 10px 13px; font-size: 16px; color: var(--text);
+}
+.field textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+.field select {
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E5868' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
+  padding-right: 38px;
+}
+@media (prefers-color-scheme: dark) {
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B4AEC0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--purple-ink); box-shadow: 0 0 0 3px var(--purple-ring);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--quiet); opacity: 1; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-row .field { min-width: 0; }
+.field-hint { margin: -4px 0 12px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+.inline-form { display: flex; gap: 8px; }
+.inline-form input { flex: 1; min-width: 0; }
+.btn-small {
+  flex: none; min-height: 46px; padding: 0 14px; border-radius: 14px;
+  background: var(--purple-soft); color: var(--purple-ink); font-weight: 800; font-size: 13.5px; white-space: nowrap;
+}
+
+.seg-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg-pick label {
+  min-height: 46px; display: flex; align-items: center; justify-content: center;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--fill);
+  font-size: 13.5px; font-weight: 700; color: var(--quiet); cursor: pointer; padding: 0 8px; text-align: center;
+}
+.seg-pick input:checked + label { background: var(--purple-fill); border-color: var(--purple-fill); color: #fff; }
+.seg-pick input:focus-visible + label { outline: 2px solid var(--purple-ink); outline-offset: 2px; }
+
+.check-row {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer;
+}
+.check-row input { width: 20px; height: 20px; accent-color: var(--purple); margin: 0; }
+
+.form-error { margin: 0 0 8px; color: var(--error); font-size: 13px; font-weight: 700; }
+.modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+.btn-ghost {
+  flex: 1; min-height: 48px; border-radius: 14px; background: var(--fill); color: var(--text);
+  font-size: 14.5px; font-weight: 700; padding: 0 12px;
+}
+.btn-solid {
+  flex: 1.4; min-height: 48px; border-radius: 14px; background: var(--purple-fill); color: #fff;
+  font-size: 14.5px; font-weight: 800; padding: 0 12px;
+}
+.btn-danger-ghost {
+  flex: 1; min-height: 48px; border-radius: 14px; border: 1px solid var(--crimson-ink);
+  background: transparent; color: var(--crimson-ink); font-size: 14px; font-weight: 700; padding: 0 12px;
+}
+.btn-ghost:active, .btn-solid:active, .btn-danger-ghost:active, .btn-small:active { filter: brightness(1.06); transform: scale(.985); }
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.shake { animation: shakeX .32s ease; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  background: var(--inverse-bg); color: var(--inverse-text);
+  padding: 11px 16px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 700;
+  box-shadow: 0 10px 24px rgb(0 0 0 / .25);
+  opacity: 0; pointer-events: none; z-index: 120;
+  transition: opacity .18s ease, transform .18s ease;
+  max-width: calc(100vw - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 720px) { .toast { bottom: 98px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="brand">
+      <img class="brand-logo" src="logo.jpg" alt="CRIMSONTIDE 로고">
+      <div class="brand-text">
+        <div class="wordmark">CRIMSONTIDE <span class="yr">2027</span></div>
+        <p class="tagline">FC안양 서포터즈 · 2027 시즌 허브</p>
+      </div>
+    </div>
+    <div class="masthead-next" id="mastheadNext">2027 시즌 일정 <b>발표 대기</b></div>
+  </div>
+</header>
+
+<div class="app">
+  <main>
+    <!-- ===================== 공지사항 ===================== -->
+    <section class="panel active" id="panel-notice" role="tabpanel" aria-labelledby="tab-notice">
+      <div id="noticeListView">
+        <div class="panel-head">
+          <div>
+            <h1>공지사항</h1>
+            <p class="sub">FC안양 서포터즈 CRIMSONTIDE 공식 게시판</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="admin-btn" id="adminBtn" data-action="notice-login" aria-label="운영진 인증 또는 설정">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <span>운영진 인증</span>
+            </button>
+            <button type="button" class="btn-primary" data-action="notice-write">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>글쓰기</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-row">
+          <div class="search-wrap">
+            <input id="noticeSearch" class="search-input" type="text" inputmode="search" placeholder="제목·작성자 검색" aria-label="제목·작성자 검색" autocomplete="off">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
+          </div>
+          <button type="button" class="search-clear" id="searchClear" data-action="search-clear" hidden>초기화</button>
+        </div>
+
+        <div class="board-card">
+          <div class="must-read" id="mustReadSection" hidden>
+            <div class="must-read-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4h5l-.8 5 3.8 3.8H6.5L10.3 9 9.5 4Z"/><path d="M12 12.8V20"/></svg>
+              <span>필독 공지</span>
+            </div>
+            <div id="mustReadList"></div>
+          </div>
+          <div class="board-count" id="noticeCount" style="padding:10px 16px 8px;border-bottom:1px solid var(--line);"></div>
+          <div id="noticeList"></div>
+          <div class="empty" id="noticeEmpty" hidden></div>
+        </div>
+      </div>
+
+      <div id="noticeDetailView" hidden></div>
+
+      <div id="noticeWriteView" hidden>
+        <div class="write-head">
+          <button type="button" class="back-btn" data-action="notice-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+            <span>목록</span>
+          </button>
+          <h1 id="writeTitle">글쓰기</h1>
+          <span class="write-author" id="writeAuthor"></span>
+        </div>
+        <form id="noticeWriteForm" class="write-form" novalidate>
+          <div class="write-meta-row">
+            <label class="check-row"><input type="checkbox" id="nwPinned"> <span>필독 공지로 지정</span></label>
+          </div>
+          <div class="field">
+            <label for="nwTitle" class="field-label">제목</label>
+            <input id="nwTitle" class="title-input" type="text" maxlength="80" placeholder="제목을 입력하세요" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="nwBody" class="field-label">본문</label>
+            <div class="editor-wrap">
+              <textarea id="nwBody" class="body-input" maxlength="4000" placeholder="본문을 입력하세요.&#10;줄바꿈은 그대로 게시글에 표시됩니다."></textarea>
+              <span class="editor-count" id="nwCount">0자</span>
+            </div>
+          </div>
+          <p class="form-error" id="nwErr" role="alert" hidden></p>
+          <div class="write-actions">
+            <button type="button" class="btn-ghost" data-action="notice-back">취소</button>
+            <button type="submit" class="btn-solid" id="nwSubmit">등록</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== 리그일정 ===================== -->
+    <section class="panel" id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule">
+      <div class="panel-head">
+        <div>
+          <h1>리그일정</h1>
+          <p class="sub">FC안양 공식 경기일정 및 결과 · 2027 시즌 일정 발표 대기</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn-primary" data-action="game-add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>경기 추가</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sched-notice">
+        <span class="sched-notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <div class="sched-notice-text">
+          <b>2027 시즌 K리그 일정은 아직 발표되지 않았습니다.</b>
+          <p>FC안양 공식 홈페이지 경기일정 페이지에는 2026 시즌까지만 등록되어 있습니다. 확인된 최신 시즌(2026) 일정·결과를 그대로 표시하며, 2027 시즌 K리그 일정 발표 시 업데이트됩니다.</p>
+          <a class="inline-link" href="https://www.fc-anyang.com/match/match.asp" target="_blank" rel="noopener noreferrer">
+            <span>FC안양 공식 경기일정 및 결과 보기</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="season-board">
+        <div class="board-top">
+          <span class="board-label">2026 시즌 공식 기록</span>
+          <span class="board-src">FC안양 공식 홈페이지 기준</span>
+        </div>
+        <div class="board-stats">
+          <div class="bstat"><b id="stTotal">40</b><span>경기</span></div>
+          <div class="bstat"><b id="stHome">20</b><span>홈</span></div>
+          <div class="bstat"><b id="stAway">20</b><span>원정</span></div>
+          <div class="bstat record"><b id="stRecord">15승 14무 11패</b><span>성적</span></div>
+        </div>
+        <div class="board-next">
+          <span class="next-label">다음 경기</span>
+          <div class="next-main">
+            <span class="next-dday" id="nextDday" hidden></span>
+            <span class="next-opp" id="nextOpp">2027 시즌 일정 발표 대기</span>
+          </div>
+          <span class="next-meta" id="nextMeta">등록된 예정 경기가 없습니다. 운영진이 일정을 추가하면 다음 경기 D-day가 표시됩니다.</span>
+        </div>
+      </div>
+
+      <div class="sched-filters" id="scheduleFilters"></div>
+      <div class="game-grid" id="gameGrid"></div>
+      <div class="empty" id="gameEmpty" hidden>조건에 맞는 경기가 없습니다.</div>
+    </section>
+
+    <!-- ===================== 지도 ===================== -->
+    <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+      <div class="panel-head">
+        <div>
+          <h1>경기장 지도</h1>
+          <p class="sub">2027 시즌 K리그1 · 14개 구단 홈구장</p>
+        </div>
+      </div>
+
+      <div class="club-tabs" id="clubTabs" role="tablist" aria-label="K리그1 구단 선택"></div>
+
+      <article class="stadium-card">
+        <div class="stadium-head">
+          <div>
+            <div class="stadium-club" id="stClub"></div>
+            <h2 class="stadium-name" id="stName"></h2>
+            <p class="stadium-addr" id="stAddr"></p>
+          </div>
+        </div>
+        <div class="stadium-map-wrap">
+          <iframe id="stadiumMapFrame" src="https://maps.google.com/maps?q=37.405329,126.946514&amp;z=15&amp;output=embed" title="경기장 지도" style="width:100%;height:260px;border:0"></iframe>
+        </div>
+        <div class="stadium-foot">
+          <span class="stadium-note" id="stNote"></span>
+          <div class="stadium-links">
+            <a class="stadium-link naver" id="stNaver" href="https://map.naver.com/p/search/%EC%95%88%EC%96%91%EC%A2%85%ED%95%A9%EC%9A%B4%EB%8F%99%EC%9E%A5" target="_blank" rel="noopener noreferrer">
+              <span>네이버지도</span>
+            </a>
+            <a class="stadium-link kakao" id="stKakao" href="https://place.map.kakao.com/11952715" target="_blank" rel="noopener noreferrer">
+              <span>카카오맵</span>
+            </a>
+            <a class="stadium-link google" id="stGoogle" href="https://www.google.com/maps/search/?api=1&query=37.405329,126.946514" target="_blank" rel="noopener noreferrer">
+              <span>구글맵</span>
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================== SNS ===================== -->
+    <section class="panel" id="panel-sns" role="tabpanel" aria-labelledby="tab-sns">
+      <div class="panel-head">
+        <div>
+          <h1>SNS</h1>
+          <p class="sub">CRIMSONTIDE 공식 채널 바로가기</p>
+        </div>
+      </div>
+
+      <div class="sns-hub">
+        <a class="sns-card ig" href="https://www.instagram.com/cr.13.imsontide?evlk=MXg1cTRyZ3FtbGQ4NA==" target="_blank" rel="noopener noreferrer">
+          <span class="sns-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img">
+              <defs>
+                <radialGradient id="igGrad" cx="30%" cy="107%" r="150%">
+                  <stop offset="0" stop-color="#FDF497"/>
+                  <stop offset="0.05" stop-color="#FDF497"/>
+                  <stop offset="0.45" stop-color="#FD5949"/>
+                  <stop offset="0.6" stop-color="#D6249F"/>
+                  <stop offset="0.9" stop-color="#285AEB"/>
+                </radialGradient>
+              </defs>
+              <rect width="64" height="64" rx="16" fill="url(#igGrad)"/>
+              <rect x="16" y="16" width="32" height="32" rx="9" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+              <circle cx="32" cy="32" r="7.5" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+              <circle cx="41.5" cy="22.5" r="2.2" fill="#FFFFFF"/>
+            </svg>
+          </span>
+          <span class="sns-text">
+            <span class="sns-name">Instagram</span>
+            <span class="sns-sub">@cr.13.imsontide · 공식 인스타그램 바로가기</span>
+          </span>
+          <span class="sns-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </span>
+        </a>
+
+        <a class="sns-card kk" href="https://invite.kakao.com/tc/h9et4R3v4A" target="_blank" rel="noopener noreferrer">
+          <span class="sns-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img">
+              <rect width="64" height="64" rx="16" fill="#FEE500"/>
+              <path fill="#3C1E1E" d="M32 16c-9.4 0-17 6-17 13.4 0 4.7 3 8.8 7.5 11.2l-1.9 6.9c-.2.6.5 1 1 .6l8.2-5.6c.7.1 1.4.1 2.2.1 9.4 0 17-6 17-13.4S41.4 16 32 16z"/>
+              <text x="32" y="34.5" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Pretendard, sans-serif" fill="#FEE500">TALK</text>
+            </svg>
+          </span>
+          <span class="sns-text">
+            <span class="sns-name">KakaoTalk</span>
+            <span class="sns-sub">CRIMSONTIDE 오픈채팅/초대 바로가기</span>
+          </span>
+          <span class="sns-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <a class="aux-link" href="https://www.fc-anyang.com/match/match.asp" target="_blank" rel="noopener noreferrer">
+        <span>FC안양 공식 매치센터 · 경기일정 및 결과 보기</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </section>
+  </main>
+</div>
+
+<!-- ===================== tab bar ===================== -->
+<nav class="tabbar" role="tablist" aria-label="주요 메뉴">
+  <button type="button" class="tab-btn" id="tab-notice" role="tab" aria-selected="true" aria-controls="panel-notice" data-action="tab" data-tab="notice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l9 4.5v-13L7 10H4Z"/><path d="M16.5 9.2a3 3 0 0 1 0 5.6"/><path d="m7.5 14.2.8 4.8h3.2l-1-4.2"/></svg>
+    <span>공지사항</span>
+  </button>
+  <button type="button" class="tab-btn" id="tab-schedule" role="tab" aria-selected="false" aria-controls="panel-schedule" tabindex="-1" data-action="tab" data-tab="schedule">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5V7M15.5 3.5V7"/></svg>
+    <span>리그일정</span>
+  </button>
+  <button type="button" class="tab-btn" id="tab-map" role="tab" aria-selected="false" aria-controls="panel-map" tabindex="-1" data-action="tab" data-tab="map">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s6-5.3 6-10.3a6 6 0 1 0-12 0c0 5 6 10.3 6 10.3Z"/><circle cx="12" cy="10.2" r="2.2"/></svg>
+    <span>지도</span>
+  </button>
+  <button type="button" class="tab-btn" id="tab-sns" role="tab" aria-selected="false" aria-controls="panel-sns" tabindex="-1" data-action="tab" data-tab="sns">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5h15v10.5h-7.8L6.5 19.5V16h-2V5.5Z"/><path d="M8.5 10.8h.01M12 10.8h.01M15.5 10.8h.01"/></svg>
+    <span>SNS</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===================== 운영진 인증 모달 ===================== -->
+<div class="modal-layer" id="authModal" aria-hidden="true">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-head">
+      <h2 id="authModalTitle">운영진 인증</h2>
+      <button type="button" class="modal-close" data-action="modal-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-desc">글쓰기·수정·삭제·필독 고정은 허가된 운영진만 할 수 있습니다. 운영진 PIN을 입력해 주세요. 인증은 현재 세션 동안만 유지됩니다.</p>
+    <form id="authForm" novalidate>
+      <div class="field">
+        <label for="authPin">운영진 PIN</label>
+        <input id="authPin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 입력" autocomplete="off" data-autofocus>
+      </div>
+      <p class="form-error" id="authErr" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-action="modal-close">취소</button>
+        <button type="submit" class="btn-solid">인증</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== 운영진 설정 모달 ===================== -->
+<div class="modal-layer" id="adminModal" aria-hidden="true">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-head">
+      <h2 id="adminModalTitle">운영진 설정</h2>
+      <button type="button" class="modal-close" data-action="modal-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-desc">운영진 인증이 완료되었습니다. 인증된 세션 동안 글쓰기·수정·삭제·필독 고정, 작성자 이름과 PIN 변경이 가능합니다.</p>
+    <form id="adminNameForm" novalidate>
+      <div class="field">
+        <label for="admName">작성자 이름 (게시글·댓글에 표시)</label>
+        <div class="inline-form">
+          <input id="admName" type="text" maxlength="20" placeholder="예: 운영진" autocomplete="off" data-autofocus>
+          <button type="submit" class="btn-small">이름 저장</button>
+        </div>
+      </div>
+      <p class="form-error" id="admNameErr" role="alert" hidden></p>
+    </form>
+    <form id="adminPinForm" novalidate>
+      <div class="field">
+        <label for="admPin">새 운영진 PIN (4~12자리 숫자)</label>
+        <div class="inline-form">
+          <input id="admPin" type="password" inputmode="numeric" maxlength="12" placeholder="새 PIN 입력" autocomplete="new-password">
+          <button type="submit" class="btn-small">PIN 변경</button>
+        </div>
+      </div>
+      <p class="form-error" id="admPinErr" role="alert" hidden></p>
+    </form>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" data-action="modal-close">닫기</button>
+      <button type="button" class="btn-danger-ghost" data-action="admin-logout">인증 해제</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 경기 추가·수정 모달 ===================== -->
+<div class="modal-layer" id="gameModal" aria-hidden="true">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="gameModalTitle">
+    <div class="modal-head">
+      <h2 id="gameModalTitle">경기 일정 추가</h2>
+      <button type="button" class="modal-close" data-action="modal-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <form id="gameForm" novalidate>
+      <div class="field-row">
+        <div class="field">
+          <label for="gmComp">대회</label>
+          <select id="gmComp">
+            <option value="K리그1">K리그1</option>
+            <option value="코리아컵">코리아컵</option>
+            <option value="친선경기">친선경기</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gmRound">라운드 (선택)</label>
+          <input id="gmRound" type="text" maxlength="20" placeholder="예: 파이널 라운드" autocomplete="off">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="gmDate">날짜</label>
+          <input id="gmDate" type="date">
+        </div>
+        <div class="field">
+          <label for="gmTime">시간 (선택)</label>
+          <input id="gmTime" type="time">
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">홈 / 원정</span>
+        <div class="seg-pick" role="radiogroup" aria-label="홈 또는 원정">
+          <input type="radio" name="gmHome" id="gmHomeHome" value="home" checked>
+          <label for="gmHomeHome">홈</label>
+          <input type="radio" name="gmHome" id="gmHomeAway" value="away">
+          <label for="gmHomeAway">원정</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="gmOpp">상대팀</label>
+        <input id="gmOpp" type="text" maxlength="40" placeholder="예: 울산HD" autocomplete="off" data-autofocus>
+      </div>
+      <div class="field">
+        <label for="gmVenue">경기장</label>
+        <input id="gmVenue" type="text" maxlength="60" placeholder="홈은 비워두면 안양종합운동장으로 입력됩니다" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="gmOur">FC안양 득점 (선택)</label>
+          <input id="gmOur" type="number" inputmode="numeric" min="0" max="99" placeholder="예: 2">
+        </div>
+        <div class="field">
+          <label for="gmOppScore">상대 득점 (선택)</label>
+          <input id="gmOppScore" type="number" inputmode="numeric" min="0" max="99" placeholder="예: 1">
+        </div>
+      </div>
+      <p class="field-hint">득점을 비워두면 예정 경기로 표시되고, 입력하면 승·무·패가 자동 계산됩니다.</p>
+      <p class="form-error" id="gameErr" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-action="modal-close">취소</button>
+        <button type="submit" class="btn-solid" id="gmSubmit">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     저장소 도우미 (localStorage 항목별 키 / sessionStorage 세션)
+     ========================================================= */
+  var mem = {};
+  function lsGet(k) {
+    try { return window.localStorage.getItem(k); }
+    catch (e) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }
+  }
+  function lsSet(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { mem[k] = v; }
+  }
+  function lsRemove(k) {
+    try { window.localStorage.removeItem(k); } catch (e) { delete mem[k]; }
+  }
+  function lsKeys() {
+    var out = [];
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) out.push(window.localStorage.key(i));
+    } catch (e) {}
+    Object.keys(mem).forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
+  function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+  function ssRemove(k) { try { window.sessionStorage.removeItem(k); } catch (e) {} }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtDateShort(ts) { var d = new Date(ts); return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()); }
+  function fmtDateTime(ts) { var d = new Date(ts); return fmtDateShort(ts) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseISO(s) { var p = String(s).split('-'); return new Date(+p[0], (+p[1]) - 1, +p[2]); }
+  function dayDiff(dateStr) {
+    var t = parseISO(todayISO()).getTime();
+    var d = parseISO(dateStr).getTime();
+    return Math.round((d - t) / 86400000);
+  }
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  function fmtKoreanFull(s) { var d = parseISO(s); return String(s).replace(/-/g, '.') + ' (' + DOW[d.getDay()] + ')'; }
+  function monthLabel(m) { var p = m.split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
+  function timeAgo(ts) {
+    var diff = Date.now() - ts;
+    if (diff < 60000) return '방금 전';
+    var m = Math.floor(diff / 60000); if (m < 60) return m + '분 전';
+    var h = Math.floor(m / 60); if (h < 24) return h + '시간 전';
+    var d = Math.floor(h / 24); if (d < 7) return d + '일 전';
+    return fmtDateShort(ts);
+  }
+  function scrollTop() { try { window.scrollTo(0, 0); } catch (e) {} }
+
+  /* =========================================================
+     아이콘 (인라인 SVG)
+     ========================================================= */
+  var ICON = {
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6.5v5.2c0 4.1 2.9 7.4 7 8.8 4.1-1.4 7-4.7 7-8.8V6.5L12 3.5Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4h5l-.8 5 3.8 3.8H6.5L10.3 9 9.5 4Z"/><path d="M12 12.8V20"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="m6.5 7 .9 12.5h9.2L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5h4l10.2-10.2-4-4L4.5 15.5v4Z"/><path d="m12.8 7.2 4 4"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>',
+    tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="12" rx="2"/><path d="m10 9 4.5 2.5L10 14V9Z" fill="currentColor" stroke="none"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5 9.5-10"/></svg>',
+    venue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s6-5.3 6-10.3a6 6 0 1 0-12 0c0 5 6 10.3 6 10.3Z"/><circle cx="12" cy="10.2" r="2.2"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+  };
+
+  /* =========================================================
+     초기 공지 데이터 (FC안양 / CRIMSONTIDE 2027)
+     ========================================================= */
+  var BASE_NOTICES = [];
+
+  /* =========================================================
+     공지사항 — 상태·조회·렌더
+     ========================================================= */
+  var noticeCat = '전체';
+  var noticeSearch = '';
+  var noticeMode = 'list'; // list | detail | write
+  var currentPostId = null;
+  var editingPostId = null;
+  var confirmNoticeKey = null;
+  var confirmNoticeTimer = null;
+
+  var listView = $('noticeListView');
+  var detailView = $('noticeDetailView');
+  var writeView = $('noticeWriteView');
+  var adminBtn = $('adminBtn');
+  var noticeSearchInput = $('noticeSearch');
+  var searchClear = $('searchClear');
+  var mustReadSection = $('mustReadSection');
+  var mustReadList = $('mustReadList');
+  var noticeList = $('noticeList');
+  var noticeEmpty = $('noticeEmpty');
+  var noticeCount = $('noticeCount');
+
+  function isAdmin() { return ssGet('ct27_admin_session') === '1'; }
+  function adminName() { return lsGet('ct27_admin_name') || '운영진'; }
+  function currentPin() { return lsGet('ct27_admin_pin') || '2027'; }
+
+  function updateAdminUI() {
+    if (!adminBtn) return;
+    if (isAdmin()) {
+      adminBtn.classList.add('is-authed');
+      adminBtn.innerHTML = ICON.shield + '<span>운영진 인증됨 · ' + esc(adminName()) + '</span>';
+      adminBtn.setAttribute('aria-label', '운영진 인증됨, 운영진 설정 열기');
+    } else {
+      adminBtn.classList.remove('is-authed');
+      adminBtn.innerHTML = ICON.lock + '<span>운영진 인증</span>';
+      adminBtn.setAttribute('aria-label', '운영진 인증');
+    }
+  }
+
+  function copyShallow(o) {
+    var out = {};
+    Object.keys(o).forEach(function (k) { out[k] = o[k]; });
+    return out;
+  }
+
+  function isPinned(p) {
+    var v = lsGet('ct27_notice_pin_' + p.id);
+    if (v === null) return !!p.pinnedDefault;
+    return v === '1';
+  }
+
+  function loadNotices() {
+    var out = [];
+    var custom = [];
+    lsKeys().forEach(function (k) {
+      if (k && k.indexOf('ct27_notice_custom_') === 0) {
+        var raw = lsGet(k); if (!raw) return;
+        try {
+          var o = JSON.parse(raw);
+          if (o && o.id && o.title) custom.push(o);
+        } catch (e) {}
+      }
+    });
+    custom.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    custom.forEach(function (o) {
+      if (lsGet('ct27_notice_del_' + o.id) === '1') return;
+      var c = {
+        id: o.id, cat: o.cat || '시즌', title: o.title, body: o.body || '',
+        author: o.author || '운영진', admin: o.admin !== false,
+        createdAt: o.createdAt || 0, custom: true
+      };
+      c.dateShort = fmtDateShort(c.createdAt || Date.now());
+      c.dateFull = fmtDateTime(c.createdAt || Date.now());
+      c.viewsBase = 0; c.pinnedDefault = false; c.comments = [];
+      out.push(c);
+    });
+    BASE_NOTICES.forEach(function (bn) {
+      if (lsGet('ct27_notice_del_' + bn.id) === '1') return;
+      var n = copyShallow(bn);
+      n.custom = false;
+      n.pinnedDefault = !!bn.pinned;
+      n.dateShort = bn.dateShort;
+      n.dateFull = bn.dateFull;
+      n.viewsBase = bn.views || 0;
+      n.comments = bn.comments || [];
+      var editRaw = lsGet('ct27_notice_edit_' + bn.id);
+      if (editRaw) {
+        try {
+          var eo = JSON.parse(editRaw);
+          if (eo) {
+            if (eo.cat) n.cat = eo.cat;
+            if (eo.title) n.title = eo.title;
+            if (eo.body != null) n.body = eo.body;
+            if (eo.updatedAt) { n.dateShort = fmtDateShort(eo.updatedAt); n.dateFull = fmtDateTime(eo.updatedAt); }
+          }
+        } catch (e) {}
+      }
+      out.push(n);
+    });
+    return out;
+  }
+
+  function findNotice(id) {
+    var all = loadNotices();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+
+  function getViews(p) {
+    var extra = parseInt(lsGet('ct27_notice_view_' + p.id) || '0', 10);
+    if (isNaN(extra)) extra = 0;
+    return (p.viewsBase || 0) + extra;
+  }
+
+  function loadNoticeComments(p) {
+    var out = [];
+    (p.comments || []).forEach(function (c) {
+      out.push({ author: c.author, admin: !!c.admin, text: c.text, timeLabel: c.date, stored: false });
+    });
+    var prefix = 'ct27_notice_comment_' + p.id + '_';
+    var stored = [];
+    lsKeys().forEach(function (k) {
+      if (k && k.indexOf(prefix) === 0) {
+        var raw = lsGet(k); if (!raw) return;
+        try {
+          var o = JSON.parse(raw);
+          if (o && o.text != null) stored.push(o);
+        } catch (e) {}
+      }
+    });
+    stored.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    stored.forEach(function (c) {
+      out.push({
+        id: c.id, author: c.author || '방문자', admin: !!c.admin, text: c.text,
+        timeLabel: timeAgo(c.createdAt || Date.now()), stored: true
+      });
+    });
+    return out;
+  }
+
+  function postRowTemplate(p, pinned) {
+    var cmt = loadNoticeComments(p).length;
+    var views = getViews(p);
+    return '<button type="button" class="post-row' + (pinned ? ' is-pinned' : '') + '" data-action="open-post" data-id="' + esc(p.id) + '">' +
+      '<span class="post-row-main">' +
+        (pinned ? '<span class="pin-badge">' + ICON.pin + '필독</span>' : '') +
+        '<span class="post-row-title">' + esc(p.title) + '</span>' +
+        (cmt > 0 ? '<span class="post-row-cmt">(' + cmt + ')</span>' : '') +
+      '</span>' +
+      '<span class="post-row-meta">' +
+        '<span class="post-row-author">' + esc(p.author) + (p.admin ? '<span class="staff-badge">운영진</span>' : '') + '</span>' +
+        '<span class="sep">·</span><span>' + esc(p.dateShort) + '</span>' +
+        '<span class="sep">·</span><span>조회 ' + views + '</span>' +
+      '</span>' +
+    '</button>';
+  }
+
+  function renderNoticeList() {
+    var all = loadNotices();
+    var q = noticeSearch.trim().toLowerCase();
+    var filtered = all.filter(function (p) {
+      if (noticeCat !== '전체' && p.cat !== noticeCat) return false;
+      if (q) {
+        var inTitle = String(p.title || '').toLowerCase().indexOf(q) >= 0;
+        var inAuthor = String(p.author || '').toLowerCase().indexOf(q) >= 0;
+        if (!inTitle && !inAuthor) return false;
+      }
+      return true;
+    });
+    var pinned = filtered.filter(function (p) { return isPinned(p); });
+
+    mustReadSection.hidden = pinned.length === 0;
+    mustReadList.innerHTML = pinned.map(function (p) { return postRowTemplate(p, true); }).join('');
+    noticeList.innerHTML = filtered.map(function (p) { return postRowTemplate(p, false); }).join('');
+    noticeEmpty.hidden = filtered.length > 0;
+    if (filtered.length === 0) {
+      noticeEmpty.textContent = q
+        ? '\'' + noticeSearch.trim() + '\' 검색 결과가 없습니다.'
+        : (noticeCat === '전체' ? '등록된 게시글이 없습니다.' : '[' + noticeCat + '] 말머리의 게시글이 없습니다.');
+    }
+    noticeCount.textContent = '게시글 ' + filtered.length + '개' + (q ? ' · 검색어 \'' + noticeSearch.trim() + '\'' : '');
+  }
+
+  function setNoticeView(mode) {
+    noticeMode = mode;
+    listView.hidden = mode !== 'list';
+    detailView.hidden = mode !== 'detail';
+    writeView.hidden = mode !== 'write';
+    if (mode === 'list') renderNoticeList();
+    scrollTop();
+  }
+
+  function postDetailHTML(p) {
+    var pinned = isPinned(p);
+    var comments = loadNoticeComments(p);
+    var views = getViews(p);
+    var admin = isAdmin();
+    var html = '';
+    html += '<div class="detail-nav"><button type="button" class="back-btn" data-action="notice-back">' + ICON.back + '<span>목록</span></button></div>';
+    html += '<article class="post-view">';
+    html += '<div class="post-view-cat"><span class="cat-prefix" data-cat="' + esc(p.cat) + '">[' + esc(p.cat) + ']</span>' +
+      (pinned ? '<span class="pin-badge">' + ICON.pin + '필독</span>' : '') + '</div>';
+    html += '<h2 class="post-view-title">' + esc(p.title) + '</h2>';
+    html += '<div class="post-view-meta">' +
+      '<span class="view-author">' + esc(p.author) + (p.admin ? '<span class="staff-badge">운영진</span>' : '') + '</span>' +
+      '<span class="sep">·</span><span>' + esc(p.dateFull) + '</span>' +
+      '<span class="sep">·</span><span>조회 ' + views + '</span></div>';
+    html += '<div class="post-view-body">' + esc(p.body) + '</div>';
+    if (admin) {
+      var isConfirm = confirmNoticeKey === 'notice:' + p.id;
+      html += '<div class="post-view-actions">' +
+        '<button type="button" class="text-btn" data-action="notice-edit" data-id="' + esc(p.id) + '">' + ICON.edit + '수정</button>' +
+        '<button type="button" class="text-btn' + (pinned ? ' active' : '') + '" data-action="notice-pin-toggle" data-id="' + esc(p.id) + '">' + ICON.pin + (pinned ? '필독 해제' : '필독 지정') + '</button>' +
+        '<button type="button" class="text-btn danger' + (isConfirm ? ' confirming' : '') + '" data-action="notice-delete" data-id="' + esc(p.id) + '">' + ICON.trash + (isConfirm ? '정말 삭제?' : '삭제') + '</button>' +
+      '</div>';
+    } else {
+      html += '<div class="post-view-lock"><span>운영진 인증 후 수정·삭제·필독 고정을 사용할 수 있습니다.</span>' +
+        '<button type="button" class="mini-auth-btn" data-action="notice-login">운영진 인증</button></div>';
+    }
+    html += '</article>';
+
+    html += '<section class="comments">';
+    html += '<h3 class="comments-title">댓글 <span>' + comments.length + '</span></h3>';
+    html += '<ul class="comment-list">';
+    if (comments.length === 0) html += '<li class="comment-empty">첫 댓글을 남겨 보세요.</li>';
+    comments.forEach(function (c) {
+      html += '<li class="comment-item"><div class="comment-head">' +
+        '<b>' + esc(c.author) + '</b>' + (c.admin ? '<span class="staff-badge">운영진</span>' : '') +
+        '<span class="comment-time">' + esc(c.timeLabel) + '</span>';
+      if (admin && c.stored) {
+        var cd = confirmNoticeKey === 'comment:' + c.id;
+        html += '<button type="button" class="comment-del' + (cd ? ' confirming' : '') + '" data-action="comment-delete" data-post="' + esc(p.id) + '" data-cid="' + esc(c.id) + '">' + (cd ? '정말 삭제?' : '삭제') + '</button>';
+      }
+      html += '</div><p class="comment-text">' + esc(c.text) + '</p></li>';
+    });
+    html += '</ul>';
+    html += '<form class="comment-form" data-notice-comment="' + esc(p.id) + '">' +
+      '<input class="comment-input" type="text" maxlength="300" placeholder="댓글을 입력하세요 (누구나 작성 가능)" aria-label="댓글 입력" autocomplete="off">' +
+      '<button type="submit" class="comment-send">등록</button></form>';
+    html += '</section>';
+    return html;
+  }
+
+  function renderDetail(p) {
+    if (!p) return;
+    detailView.innerHTML = postDetailHTML(p);
+  }
+
+  function openPost(id) {
+    var p = findNotice(id); if (!p) return;
+    var cur = parseInt(lsGet('ct27_notice_view_' + id) || '0', 10);
+    if (isNaN(cur)) cur = 0;
+    lsSet('ct27_notice_view_' + id, String(cur + 1));
+    currentPostId = id;
+    confirmNoticeKey = null;
+    clearTimeout(confirmNoticeTimer);
+    renderDetail(findNotice(id));
+    setNoticeView('detail');
+  }
+
+  function armNoticeConfirm(key) {
+    confirmNoticeKey = key;
+    clearTimeout(confirmNoticeTimer);
+    if (currentPostId) renderDetail(findNotice(currentPostId));
+    confirmNoticeTimer = setTimeout(function () {
+      confirmNoticeKey = null;
+      if (currentPostId && noticeMode === 'detail') renderDetail(findNotice(currentPostId));
+    }, 3000);
+  }
+
+  function refreshDetailIfOpen() {
+    if (noticeMode === 'detail' && currentPostId && isAdmin()) {
+      var p = findNotice(currentPostId);
+      if (p) renderDetail(p);
+    }
+  }
+
+  /* ---------- 글쓰기 / 수정 뷰 ---------- */
+  var nwPinned = $('nwPinned'), nwTitle = $('nwTitle'), nwBody = $('nwBody');
+  var nwCount = $('nwCount'), nwErr = $('nwErr'), nwSubmit = $('nwSubmit');
+  var writeTitle = $('writeTitle'), writeAuthor = $('writeAuthor');
+
+  function updateNwCount() { nwCount.textContent = nwBody.value.length + '자'; }
+
+  function openWriteView(post) {
+    editingPostId = post ? post.id : null;
+    writeTitle.textContent = post ? '글 수정' : '글쓰기';
+    nwSubmit.textContent = post ? '수정 완료' : '등록';
+    writeAuthor.textContent = '작성자 · ' + adminName();
+    nwPinned.checked = post ? isPinned(post) : false;
+    nwTitle.value = post ? post.title : '';
+    nwBody.value = post ? post.body : '';
+    nwErr.hidden = true; nwErr.textContent = '';
+    updateNwCount();
+    setNoticeView('write');
+    setTimeout(function () { try { nwTitle.focus(); } catch (e) {} }, 60);
+  }
+
+  function handleWriteSubmit(e) {
+    e.preventDefault();
+    if (!isAdmin()) {
+      nwErr.textContent = '운영진 인증이 필요합니다.';
+      nwErr.hidden = false;
+      pendingAfterAuth = editingPostId ? { type: 'edit', id: editingPostId } : { type: 'write' };
+      openAuthModal();
+      return;
+    }
+    var cat = '공지';
+    var title = nwTitle.value.trim();
+    var body = nwBody.value.trim();
+    var pinned = !!nwPinned.checked;
+    if (!title) { nwErr.textContent = '제목을 입력해 주세요.'; nwErr.hidden = false; nwTitle.focus(); return; }
+    if (!body) { nwErr.textContent = '본문을 입력해 주세요.'; nwErr.hidden = false; nwBody.focus(); return; }
+    nwErr.hidden = true;
+
+    if (editingPostId) {
+      var existing = findNotice(editingPostId);
+      var editId = editingPostId;
+      editingPostId = null;
+      if (!existing) { toast('게시글을 찾을 수 없습니다.'); setNoticeView('list'); return; }
+      if (existing.custom) {
+        var raw = lsGet('ct27_notice_custom_' + editId);
+        var obj = null;
+        try { obj = raw ? JSON.parse(raw) : null; } catch (err) { obj = null; }
+        if (!obj) obj = { id: editId, createdAt: existing.createdAt || Date.now() };
+        obj.cat = cat; obj.title = title; obj.body = body; obj.updatedAt = Date.now();
+        lsSet('ct27_notice_custom_' + editId, JSON.stringify(obj));
+      } else {
+        lsSet('ct27_notice_edit_' + editId, JSON.stringify({ cat: cat, title: title, body: body, updatedAt: Date.now() }));
+      }
+      lsSet('ct27_notice_pin_' + editId, pinned ? '1' : '0');
+      toast('게시글을 수정했어요');
+      currentPostId = editId;
+      renderDetail(findNotice(editId));
+      setNoticeView('detail');
+    } else {
+      var id = 'n' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+      var now = Date.now();
+      lsSet('ct27_notice_custom_' + id, JSON.stringify({
+        id: id, cat: cat, title: title, body: body,
+        author: adminName(), admin: true, createdAt: now
+      }));
+      lsSet('ct27_notice_pin_' + id, pinned ? '1' : '0');
+      noticeCat = '전체';
+      noticeSearch = '';
+      noticeSearchInput.value = '';
+      searchClear.hidden = true;
+      toast('게시글을 등록했어요');
+      currentPostId = null;
+      setNoticeView('list');
+    }
+  }
+
+  /* =========================================================
+     리그일정 — FC안양 공식 경기일정 (2026 시즌 40경기)
+     출처: https://www.fc-anyang.com/match/match.asp (2026-12-29 조회, 2027 시즌 미등록)
+     ========================================================= */
+  var BASE_GAMES = [
+    {"id":"g01","date":"2026-03-02","time":"14:00","comp":"K리그1","round":"","home":false,"venue":"대전월드컵경기장","opp":"대전하나시티즌","our":1,"oppScore":1},
+    {"id":"g02","date":"2026-03-08","time":"16:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"제주SKFC","our":2,"oppScore":1},
+    {"id":"g03","date":"2026-03-15","time":"16:30","comp":"K리그1","round":"","home":false,"venue":"강릉하이원아레나","opp":"강원FC","our":1,"oppScore":1},
+    {"id":"g04","date":"2026-03-18","time":"19:30","comp":"K리그1","round":"","home":false,"venue":"전주월드컵경기장","opp":"전북현대","our":1,"oppScore":2},
+    {"id":"g05","date":"2026-03-22","time":"16:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"인천유나이티드","our":0,"oppScore":1},
+    {"id":"g06","date":"2026-04-05","time":"14:00","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"북패","our":1,"oppScore":1},
+    {"id":"g07","date":"2026-04-12","time":"16:30","comp":"K리그1","round":"","home":false,"venue":"김천종합운동장","opp":"김천상무","our":1,"oppScore":1},
+    {"id":"g08","date":"2026-04-19","time":"16:30","comp":"K리그1","round":"","home":false,"venue":"포항스틸야드","opp":"포항스틸러스","our":1,"oppScore":0},
+    {"id":"g09","date":"2026-04-22","time":"19:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"울산HD","our":1,"oppScore":1},
+    {"id":"g10","date":"2026-04-26","time":"16:30","comp":"K리그1","round":"","home":false,"venue":"광주월드컵경기장","opp":"광주FC","our":5,"oppScore":2},
+    {"id":"g11","date":"2026-05-02","time":"19:00","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"부천FC1995","our":0,"oppScore":1},
+    {"id":"g12","date":"2026-05-05","time":"19:00","comp":"K리그1","round":"","home":false,"venue":"서울월드컵경기장","opp":"북패","our":0,"oppScore":0},
+    {"id":"g13","date":"2026-05-10","time":"16:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"전북현대","our":1,"oppScore":1},
+    {"id":"g14","date":"2026-05-13","time":"19:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"김천상무","our":2,"oppScore":2},
+    {"id":"g15","date":"2026-05-17","time":"16:30","comp":"K리그1","round":"","home":false,"venue":"제주월드컵경기장","opp":"제주SKFC","our":2,"oppScore":1},
+    {"id":"g16","date":"2026-07-04","time":"19:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"포항스틸러스","our":2,"oppScore":3},
+    {"id":"g17","date":"2026-07-12","time":"19:30","comp":"K리그1","round":"","home":false,"venue":"인천축구전용경기장","opp":"인천유나이티드","our":1,"oppScore":0},
+    {"id":"g18","date":"2026-07-19","time":"19:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"광주FC","our":1,"oppScore":1},
+    {"id":"g19","date":"2026-07-22","time":"19:30","comp":"K리그1","round":"","home":false,"venue":"부천종합운동장","opp":"부천FC1995","our":3,"oppScore":2},
+    {"id":"g20","date":"2026-07-26","time":"19:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"강원FC","our":2,"oppScore":1},
+    {"id":"g21","date":"2026-07-29","time":"19:30","comp":"코리아컵","round":"","home":false,"venue":"청주종합경기장","opp":"충북청주FC","our":3,"oppScore":1},
+    {"id":"g22","date":"2026-08-02","time":"19:30","comp":"K리그1","round":"","home":false,"venue":"울산문수축구경기장","opp":"울산HD","our":1,"oppScore":3},
+    {"id":"g23","date":"2026-08-08","time":"20:00","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"대전하나시티즌","our":1,"oppScore":2},
+    {"id":"g24","date":"2026-08-15","time":"19:30","comp":"K리그1","round":"","home":false,"venue":"제주월드컵경기장","opp":"제주SKFC","our":0,"oppScore":2},
+    {"id":"g25","date":"2026-08-19","time":"19:30","comp":"코리아컵","round":"","home":true,"venue":"안양종합운동장","opp":"제주SKFC","our":2,"oppScore":1},
+    {"id":"g26","date":"2026-08-22","time":"19:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"북패","our":0,"oppScore":7},
+    {"id":"g27","date":"2026-08-26","time":"19:30","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"인천유나이티드","our":2,"oppScore":1},
+    {"id":"g28","date":"2026-08-29","time":"19:30","comp":"K리그1","round":"","home":false,"venue":"부천종합운동장","opp":"부천FC1995","our":1,"oppScore":1},
+    {"id":"g29","date":"2026-09-06","time":"19:00","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"강원FC","our":0,"oppScore":3},
+    {"id":"g30","date":"2026-09-09","time":"19:30","comp":"K리그1","round":"","home":false,"venue":"대전월드컵경기장","opp":"대전하나시티즌","our":2,"oppScore":3},
+    {"id":"g31","date":"2026-09-13","time":"19:00","comp":"K리그1","round":"","home":false,"venue":"광주월드컵경기장","opp":"광주FC","our":1,"oppScore":1},
+    {"id":"g32","date":"2026-09-19","time":"19:00","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"울산HD","our":2,"oppScore":1},
+    {"id":"g33","date":"2026-10-10","time":"16:30","comp":"K리그1","round":"","home":false,"venue":"김천종합운동장","opp":"김천상무","our":1,"oppScore":0},
+    {"id":"g34","date":"2026-10-18","time":"16:30","comp":"K리그1","round":"","home":false,"venue":"포항스틸야드","opp":"포항스틸러스","our":0,"oppScore":0},
+    {"id":"g35","date":"2026-10-24","time":"14:00","comp":"K리그1","round":"","home":true,"venue":"안양종합운동장","opp":"전북현대","our":1,"oppScore":1},
+    {"id":"g36","date":"2026-11-01","time":"16:30","comp":"K리그1","round":"파이널 라운드","home":true,"venue":"안양종합운동장","opp":"부천FC1995","our":2,"oppScore":1},
+    {"id":"g37","date":"2026-11-07","time":"16:30","comp":"K리그1","round":"파이널 라운드","home":false,"venue":"김천종합운동장","opp":"김천상무","our":0,"oppScore":1},
+    {"id":"g38","date":"2026-11-21","time":"14:00","comp":"K리그1","round":"파이널 라운드","home":false,"venue":"포항스틸야드","opp":"포항스틸러스","our":1,"oppScore":1},
+    {"id":"g39","date":"2026-11-28","time":"14:00","comp":"K리그1","round":"파이널 라운드","home":true,"venue":"안양종합운동장","opp":"제주SKFC","our":1,"oppScore":0},
+    {"id":"g40","date":"2026-12-05","time":"14:00","comp":"K리그1","round":"파이널 라운드","home":true,"venue":"안양종합운동장","opp":"광주FC","our":1,"oppScore":0}
+  ];
+
+  var gameHvFilter = 'all';   // all | home | away
+  var gameCompFilter = 'all'; // all | 대회명
+  var confirmGameKey = null;
+  var confirmGameTimer = null;
+  var editingGameId = null;
+
+  var scheduleFilters = $('scheduleFilters');
+  var gameGrid = $('gameGrid');
+  var gameEmpty = $('gameEmpty');
+  var stTotal = $('stTotal'), stHome = $('stHome'), stAway = $('stAway'), stRecord = $('stRecord');
+  var nextDday = $('nextDday'), nextOpp = $('nextOpp'), nextMeta = $('nextMeta'), mastheadNext = $('mastheadNext');
+
+  function hasValue(v) { return !(v === null || v === undefined || v === ''); }
+
+  function resultOf(g) {
+    if (!hasValue(g.our) || !hasValue(g.oppScore)) return '';
+    var a = Number(g.our), b = Number(g.oppScore);
+    if (isNaN(a) || isNaN(b)) return '';
+    return a > b ? '승' : (a === b ? '무' : '패');
+  }
+
+  function loadSchedule() {
+    var out = [];
+    BASE_GAMES.forEach(function (bg, idx) {
+      if (lsGet('ct27_game_del_' + bg.id) === '1') return;
+      var g = copyShallow(bg);
+      g.custom = false;
+      g._order = idx;
+      var raw = lsGet('ct27_game_edit_' + bg.id);
+      if (raw) {
+        try {
+          var eo = JSON.parse(raw);
+          if (eo) {
+            ['comp', 'round', 'date', 'time', 'home', 'opp', 'venue', 'our', 'oppScore'].forEach(function (f) {
+              if (Object.prototype.hasOwnProperty.call(eo, f)) g[f] = eo[f];
+            });
+          }
+        } catch (e) {}
+      }
+      out.push(g);
+    });
+    lsKeys().forEach(function (k) {
+      if (k && k.indexOf('ct27_game_custom_') === 0) {
+        var raw = lsGet(k); if (!raw) return;
+        try {
+          var o = JSON.parse(raw);
+          if (o && o.id && o.date && o.opp) {
+            if (lsGet('ct27_game_del_' + o.id) === '1') return;
+            var c = copyShallow(o);
+            c.custom = true;
+            c._order = 100000 + (o.createdAt || 0);
+            out.push(c);
+          }
+        } catch (e) {}
+      }
+    });
+    out.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      var at = a.time || '', bt = b.time || '';
+      if (at !== bt) return at < bt ? -1 : 1;
+      return (a._order || 0) - (b._order || 0);
+    });
+    return out;
+  }
+
+  function findGame(id) {
+    var all = loadSchedule();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+
+  function chipHtml(action, val, label, active) {
+    return '<button type="button" class="chip' + (active ? ' active' : '') + '" data-action="' + action + '" data-val="' + esc(val) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(label) + '</button>';
+  }
+
+  function gameCardTemplate(g) {
+    var d = parseISO(g.date);
+    var res = resultOf(g);
+    var hasScore = res !== '';
+    var watch = lsGet('ct27_game_watch_' + g.id) || '';
+    var memo = lsGet('ct27_game_memo_' + g.id) || '';
+    var admin = isAdmin();
+    var isConfirm = confirmGameKey === 'game:' + g.id;
+
+    var dateLabel = pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + DOW[d.getDay()] + ')' + (g.time ? ' ' + g.time : '');
+    var resClass = res === '승' ? 'res-win' : (res === '무' ? 'res-draw' : (res === '패' ? 'res-loss' : ''));
+
+    var scoreHtml = hasScore
+      ? '<span class="score-box"><b>' + esc(String(g.our)) + '</b><i>:</i><b>' + esc(String(g.oppScore)) + '</b></span>'
+      : '<span class="score-box vs">VS</span>';
+
+    var html = '<article class="game-card" data-game-id="' + esc(g.id) + '">';
+    html += '<div class="game-head">' +
+      '<span class="game-date">' + esc(dateLabel) + '</span>' +
+      '<span class="hv ' + (g.home ? 'home' : 'away') + '">' + (g.home ? '홈' : '원정') + '</span>' +
+      '<span class="comp-tag">' + esc(g.comp || '기타') + '</span>' +
+      (g.round ? '<span class="round-tag">' + esc(g.round) + '</span>' : '') +
+      (hasScore ? '<span class="res-badge ' + resClass + '">' + res + '</span>' : '') +
+    '</div>';
+    html += '<div class="game-matchup">' +
+      '<span class="team-name self">FC안양</span>' + scoreHtml +
+      '<span class="team-name opp">' + esc(g.opp) + '</span>' +
+    '</div>';
+    if (g.venue) {
+      html += '<p class="game-venue">' + ICON.venue + '<span>' + esc(g.venue) + '</span></p>';
+    }
+    html += '<div class="game-foot">' +
+      '<div class="seg" role="group" aria-label="관전 상태"><span class="seg-label">관전</span>' +
+        '<button type="button" class="seg-btn' + (watch === 'planned' ? ' on' : '') + '" data-action="game-watch" data-id="' + esc(g.id) + '" data-val="planned" aria-pressed="' + (watch === 'planned' ? 'true' : 'false') + '">' + ICON.tv + '예정</button>' +
+        '<button type="button" class="seg-btn done' + (watch === 'done' ? ' on' : '') + '" data-action="game-watch" data-id="' + esc(g.id) + '" data-val="done" aria-pressed="' + (watch === 'done' ? 'true' : 'false') + '">' + ICON.check + '완료</button>' +
+      '</div>' +
+      '<input class="memo-input" type="text" data-memo-id="' + esc(g.id) + '" value="' + esc(memo) + '" placeholder="' + (hasScore ? '결과 메모 (예: 직관 승리!)' : '예상 스코어 메모 (예: 2-1 승)') + '" aria-label="' + esc(g.opp) + ' 메모" maxlength="80">' +
+    '</div>';
+    if (admin) {
+      html += '<div class="game-admin">' +
+        '<button type="button" class="text-btn" data-action="game-edit" data-id="' + esc(g.id) + '">' + ICON.edit + '수정</button>' +
+        '<button type="button" class="text-btn danger' + (isConfirm ? ' confirming' : '') + '" data-action="game-delete" data-id="' + esc(g.id) + '">' + ICON.trash + (isConfirm ? '정말 삭제?' : '삭제') + '</button>' +
+      '</div>';
+    }
+    html += '</article>';
+    return html;
+  }
+
+  function updateNextInfo() {
+    var games = loadSchedule();
+    var today = todayISO();
+    var next = null;
+    for (var i = 0; i < games.length; i++) {
+      var g = games[i];
+      if (g.date >= today) { next = g; break; }
+    }
+    if (next) {
+      var diff = dayDiff(next.date);
+      var dtext = diff === 0 ? 'D-DAY' : 'D-' + diff;
+      nextDday.hidden = false;
+      nextDday.textContent = dtext;
+      nextOpp.textContent = (next.home ? 'vs ' : 'at ') + next.opp;
+      nextMeta.textContent = fmtKoreanFull(next.date) + (next.time ? ' ' + next.time : '') + ' · ' + (next.venue || '') + ' · ' + (next.home ? '홈' : '원정');
+      mastheadNext.innerHTML = '다음 경기 <b>' + esc(dtext) + '</b> · ' + esc((next.home ? 'vs ' : 'at ') + next.opp);
+    } else {
+      nextDday.hidden = true;
+      nextDday.textContent = '';
+      nextOpp.textContent = '2027 시즌 일정 발표 대기';
+      nextMeta.textContent = '등록된 예정 경기가 없습니다. 운영진이 일정을 추가하면 다음 경기 D-day가 표시됩니다.';
+      mastheadNext.innerHTML = '2027 시즌 일정 <b>발표 대기</b>';
+    }
+  }
+
+  function armGameConfirm(key) {
+    confirmGameKey = key;
+    clearTimeout(confirmGameTimer);
+    renderSchedule();
+    confirmGameTimer = setTimeout(function () {
+      confirmGameKey = null;
+      renderSchedule();
+    }, 3000);
+  }
+
+  function renderSchedule() {
+    if (!scheduleFilters || !gameGrid) return;
+    var all = loadSchedule();
+
+    // 2026 시즌 공식 기록 (연도가 2026인 경기 기준)
+    var season26 = all.filter(function (g) { return String(g.date).slice(0, 4) === '2026'; });
+    var hc = 0, w = 0, d = 0, l = 0;
+    season26.forEach(function (g) {
+      if (g.home) hc++;
+      var r = resultOf(g);
+      if (r === '승') w++; else if (r === '무') d++; else if (r === '패') l++;
+    });
+    if (stTotal) {
+      stTotal.textContent = String(season26.length);
+      stHome.textContent = String(hc);
+      stAway.textContent = String(season26.length - hc);
+      stRecord.textContent = w + '승 ' + d + '무 ' + l + '패';
+    }
+
+    // 필터 칩
+    var hvCounts = {
+      all: all.length,
+      home: all.filter(function (g) { return g.home; }).length,
+      away: all.filter(function (g) { return !g.home; }).length
+    };
+    var compOrder = ['K리그1', '코리아컵', '친선경기', '기타'];
+    all.forEach(function (g) { if (g.comp && compOrder.indexOf(g.comp) < 0) compOrder.push(g.comp); });
+    var presentComps = compOrder.filter(function (c) { return all.some(function (g) { return g.comp === c; }); });
+    if (gameCompFilter !== 'all' && presentComps.indexOf(gameCompFilter) < 0) gameCompFilter = 'all';
+    if (gameHvFilter !== 'all' && hvCounts.all === 0) gameHvFilter = 'all';
+
+    var chips = '<div class="chips" role="group" aria-label="홈·원정 필터">' +
+      chipHtml('game-hv', 'all', '전체 ' + hvCounts.all, gameHvFilter === 'all') +
+      chipHtml('game-hv', 'home', '홈 ' + hvCounts.home, gameHvFilter === 'home') +
+      chipHtml('game-hv', 'away', '원정 ' + hvCounts.away, gameHvFilter === 'away') +
+      '</div>';
+    if (presentComps.length > 0) {
+      chips += '<div class="chips" role="group" aria-label="대회 필터">' +
+        chipHtml('game-comp', 'all', '전체 대회', gameCompFilter === 'all');
+      presentComps.forEach(function (c) {
+        var n = all.filter(function (g) { return g.comp === c; }).length;
+        chips += chipHtml('game-comp', c, c + ' ' + n, gameCompFilter === c);
+      });
+      chips += '</div>';
+    }
+    scheduleFilters.innerHTML = chips;
+
+    var visible = all.filter(function (g) {
+      if (gameHvFilter === 'home' && !g.home) return false;
+      if (gameHvFilter === 'away' && g.home) return false;
+      if (gameCompFilter !== 'all' && g.comp !== gameCompFilter) return false;
+      return true;
+    });
+
+    var out = '';
+    var curMonth = '';
+    visible.forEach(function (g) {
+      var m = String(g.date).slice(0, 7);
+      if (m !== curMonth) {
+        curMonth = m;
+        out += '<div class="month-head"><span>' + esc(monthLabel(m)) + '</span><i></i></div>';
+      }
+      out += gameCardTemplate(g);
+    });
+    gameGrid.innerHTML = out;
+    gameEmpty.hidden = visible.length > 0;
+    updateNextInfo();
+  }
+
+  function updateGameCardUI(id) {
+    var card = null;
+    try { card = document.querySelector('.game-card[data-game-id="' + id + '"]'); } catch (e) { card = null; }
+    if (!card) return;
+    var watch = lsGet('ct27_game_watch_' + id) || '';
+    Array.prototype.forEach.call(card.querySelectorAll('[data-action="game-watch"]'), function (b) {
+      var on = b.getAttribute('data-val') === watch;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- 경기 추가·수정 모달 ---------- */
+  var gameModalTitle = $('gameModalTitle'), gameForm = $('gameForm'), gameErr = $('gameErr'), gmSubmit = $('gmSubmit');
+  var gmComp = $('gmComp'), gmRound = $('gmRound'), gmDate = $('gmDate'), gmTime = $('gmTime');
+  var gmHomeHome = $('gmHomeHome'), gmHomeAway = $('gmHomeAway');
+  var gmOpp = $('gmOpp'), gmVenue = $('gmVenue'), gmOur = $('gmOur'), gmOppScore = $('gmOppScore');
+
+  function openGameModal(game) {
+    editingGameId = game ? game.id : null;
+    gameModalTitle.textContent = game ? '경기 수정' : '경기 일정 추가';
+    gmSubmit.textContent = game ? '수정 완료' : '저장';
+    gameErr.hidden = true; gameErr.textContent = '';
+    if (game) {
+      var comp = game.comp || 'K리그1';
+      var hasOpt = Array.prototype.some.call(gmComp.options, function (o) { return o.value === comp; });
+      if (!hasOpt) {
+        var opt = document.createElement('option');
+        opt.value = comp; opt.textContent = comp;
+        gmComp.appendChild(opt);
+      }
+      gmComp.value = comp;
+      gmRound.value = game.round || '';
+      gmDate.value = game.date || '';
+      gmTime.value = game.time || '';
+      gmHomeHome.checked = !!game.home;
+      gmHomeAway.checked = !game.home;
+      gmOpp.value = game.opp || '';
+      gmVenue.value = game.venue || '';
+      gmOur.value = hasValue(game.our) ? String(game.our) : '';
+      gmOppScore.value = hasValue(game.oppScore) ? String(game.oppScore) : '';
+    } else {
+      gmComp.value = 'K리그1';
+      gmRound.value = '';
+      gmDate.value = todayISO();
+      gmTime.value = '';
+      gmHomeHome.checked = true;
+      gmHomeAway.checked = false;
+      gmOpp.value = '';
+      gmVenue.value = '';
+      gmOur.value = '';
+      gmOppScore.value = '';
+    }
+    openModal('gameModal');
+  }
+
+  function handleGameSubmit(e) {
+    e.preventDefault();
+    if (!isAdmin()) {
+      gameErr.textContent = '운영진 인증이 필요합니다.';
+      gameErr.hidden = false;
+      pendingAfterAuth = editingGameId ? { type: 'game-edit', id: editingGameId } : { type: 'game-add' };
+      openAuthModal();
+      return;
+    }
+    var date = gmDate.value;
+    var opp = gmOpp.value.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { gameErr.textContent = '날짜를 선택해 주세요.'; gameErr.hidden = false; return; }
+    if (!opp) { gameErr.textContent = '상대팀을 입력해 주세요.'; gameErr.hidden = false; gmOpp.focus(); return; }
+    var home = gmHomeAway.checked ? false : true;
+    var venue = gmVenue.value.trim() || (home ? '안양종합운동장' : '');
+    var ourRaw = gmOur.value.trim();
+    var oppRaw = gmOppScore.value.trim();
+    if ((ourRaw === '') !== (oppRaw === '')) {
+      gameErr.textContent = '득점은 FC안양·상대팀 둘 다 입력하거나 모두 비워 주세요.';
+      gameErr.hidden = false; return;
+    }
+    var our = null, oppScore = null;
+    if (ourRaw !== '') {
+      if (!/^\d{1,2}$/.test(ourRaw) || !/^\d{1,2}$/.test(oppRaw)) {
+        gameErr.textContent = '득점은 0~99 사이 숫자로 입력해 주세요.';
+        gameErr.hidden = false; return;
+      }
+      our = parseInt(ourRaw, 10);
+      oppScore = parseInt(oppRaw, 10);
+    }
+    gameErr.hidden = true;
+    var round = gmRound.value.trim();
+    var time = gmTime.value || '';
+    var comp = gmComp.value || '기타';
+
+    if (editingGameId) {
+      var existing = findGame(editingGameId);
+      var id = editingGameId;
+      editingGameId = null;
+      if (!existing) { toast('경기를 찾을 수 없습니다.'); closeModal(openModalEl); return; }
+      var data = {
+        id: id, comp: comp, round: round, date: date, time: time, home: home,
+        opp: opp, venue: venue, our: our, oppScore: oppScore
+      };
+      if (existing.custom) {
+        data.createdAt = existing.createdAt || Date.now();
+        lsSet('ct27_game_custom_' + id, JSON.stringify(data));
+      } else {
+        data.updatedAt = Date.now();
+        lsSet('ct27_game_edit_' + id, JSON.stringify(data));
+      }
+      updateNextInfo();
+      closeModal(openModalEl);
+      renderSchedule();
+      toast('경기를 수정했어요');
+    } else {
+      var nid = 'cg' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+      var nd = {
+        id: nid, comp: comp, round: round, date: date, time: time, home: home,
+        opp: opp, venue: venue, our: our, oppScore: oppScore, createdAt: Date.now()
+      };
+      lsSet('ct27_game_custom_' + nid, JSON.stringify(nd));
+      gameHvFilter = 'all';
+      gameCompFilter = 'all';
+      updateNextInfo();
+      closeModal(openModalEl);
+      renderSchedule();
+      toast('경기 일정을 추가했어요');
+    }
+  }
+
+  /* =========================================================
+     탭 · 모달 · 인증 공통
+     ========================================================= */
+  var openModalEl = null;
+  var pendingAfterAuth = null;
+  var confirmMode = null;
+
+  function openModal(id) {
+    var m = $(id); if (!m) return;
+    if (openModalEl && openModalEl !== m) closeModal(openModalEl);
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    openModalEl = m;
+    document.body.classList.add('modal-open');
+    var f = m.querySelector('[data-autofocus]') || m.querySelector('input:not([type="radio"]):not([type="checkbox"]), select, textarea');
+    if (f) setTimeout(function () { try { f.focus(); } catch (e) {} }, 70);
+  }
+  function closeModal(m) {
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    if (openModalEl === m) {
+      openModalEl = null;
+      document.body.classList.remove('modal-open');
+    }
+  }
+
+  var authForm = $('authForm'), authPin = $('authPin'), authErr = $('authErr');
+  var adminNameForm = $('adminNameForm'), admName = $('admName'), admNameErr = $('admNameErr');
+  var adminPinForm = $('adminPinForm'), admPin = $('admPin'), admPinErr = $('admPinErr');
+
+  function showErr(el, msg) {
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.hidden = false; }
+    else { el.textContent = ''; el.hidden = true; }
+  }
+  function shake(el) {
+    if (!el) return;
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+
+  function openAuthModal() {
+    showErr(authErr, '');
+    authPin.value = '';
+    openModal('authModal');
+  }
+  function openAdminModal() {
+    showErr(admNameErr, ''); showErr(admPinErr, '');
+    admName.value = adminName();
+    admPin.value = '';
+    openModal('adminModal');
+  }
+  function requireAdmin(pending) {
+    if (isAdmin()) return true;
+    pendingAfterAuth = pending || null;
+    openAuthModal();
+    return false;
+  }
+
+  function runPending(p) {
+    if (!p) return;
+    if (p.type === 'write') openWriteView(null);
+    else if (p.type === 'edit') { var post = findNotice(p.id); if (post) openWriteView(post); }
+    else if (p.type === 'game-add') openGameModal(null);
+    else if (p.type === 'game-edit') { var g = findGame(p.id); if (g) openGameModal(g); }
+  }
+
+  authForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = authPin.value.trim();
+    if (!pin) { showErr(authErr, 'PIN을 입력해 주세요.'); shake(authPin); return; }
+    if (pin !== currentPin()) {
+      showErr(authErr, 'PIN이 올바르지 않습니다. 다시 확인해 주세요.');
+      shake(authPin);
+      try { authPin.select(); } catch (err) {}
+      return;
+    }
+    showErr(authErr, '');
+    ssSet('ct27_admin_session', '1');
+    closeModal(openModalEl);
+    updateAdminUI();
+    toast('운영진 인증 완료');
+    var p = pendingAfterAuth;
+    pendingAfterAuth = null;
+    runPending(p);
+    if (noticeMode === 'detail' && currentPostId) renderDetail(findNotice(currentPostId));
+    if (!p && currentTab === 'schedule') renderSchedule();
+  });
+
+  adminNameForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!isAdmin()) { closeModal(openModalEl); return; }
+    var name = admName.value.trim();
+    if (!name) { showErr(admNameErr, '작성자 이름을 입력해 주세요.'); admName.focus(); return; }
+    if (name.length > 20) { showErr(admNameErr, '20자 이내로 입력해 주세요.'); return; }
+    lsSet('ct27_admin_name', name);
+    showErr(admNameErr, '');
+    updateAdminUI();
+    refreshDetailIfOpen();
+    toast('작성자 이름을 저장했어요');
+  });
+
+  adminPinForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!isAdmin()) { closeModal(openModalEl); return; }
+    var np = admPin.value.trim();
+    if (!/^\d{4,12}$/.test(np)) { showErr(admPinErr, 'PIN은 4~12자리 숫자로 입력해 주세요.'); admPin.focus(); return; }
+    lsSet('ct27_admin_pin', np);
+    admPin.value = '';
+    showErr(admPinErr, '');
+    toast('운영진 PIN을 변경했어요');
+  });
+
+  function adminLogout() {
+    ssRemove('ct27_admin_session');
+    pendingAfterAuth = null;
+    closeModal(openModalEl);
+    updateAdminUI();
+    if (noticeMode === 'detail' && currentPostId) renderDetail(findNotice(currentPostId));
+    if (currentTab === 'schedule') renderSchedule();
+    toast('운영진 인증을 해제했어요');
+  }
+
+  /* ---------- 글쓰기 폼 ---------- */
+  $('noticeWriteForm').addEventListener('submit', handleWriteSubmit);
+  nwBody.addEventListener('input', updateNwCount);
+  gameForm.addEventListener('submit', handleGameSubmit);
+
+  /* ---------- 검색 입력 ---------- */
+  noticeSearchInput.addEventListener('input', function () {
+    noticeSearch = noticeSearchInput.value;
+    searchClear.hidden = noticeSearch.length === 0;
+    if (noticeMode === 'list') renderNoticeList();
+  });
+
+  /* ---------- 메모 입력 (즉시 저장) ---------- */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('memo-input')) {
+      var id = t.getAttribute('data-memo-id');
+      if (!id) return;
+      if (t.value) lsSet('ct27_game_memo_' + id, t.value);
+      else lsRemove('ct27_game_memo_' + id);
+    }
+  });
+
+  /* ---------- 댓글 폼 (제출 위임) ---------- */
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.classList || !form.classList.contains('comment-form')) return;
+    e.preventDefault();
+    var pid = form.getAttribute('data-notice-comment');
+    if (!pid) return;
+    var input = form.querySelector('.comment-input');
+    if (!input) return;
+    var text = input.value.trim();
+    if (!text) { try { input.focus(); } catch (err) {} return; }
+    var admin = isAdmin();
+    var cid = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+    lsSet('ct27_notice_comment_' + pid + '_' + cid, JSON.stringify({
+      id: cid,
+      author: admin ? adminName() : '방문자',
+      admin: admin,
+      text: text,
+      createdAt: Date.now()
+    }));
+    input.value = '';
+    if (noticeMode === 'detail' && currentPostId === pid) {
+      renderDetail(findNotice(pid));
+    }
+  });
+
+  /* ---------- 클릭 위임 ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    var action = el.getAttribute('data-action');
+
+    switch (action) {
+      case 'tab':
+        switchTab(el.getAttribute('data-tab'));
+        break;
+
+      case 'modal-close': {
+        var layer = el.closest('.modal-layer');
+        if (layer) closeModal(layer);
+        break;
+      }
+
+      case 'notice-tab':
+        noticeCat = el.getAttribute('data-cat') || '전체';
+        renderNoticeList();
+        break;
+
+      case 'search-clear':
+        noticeSearch = '';
+        noticeSearchInput.value = '';
+        searchClear.hidden = true;
+        renderNoticeList();
+        try { noticeSearchInput.focus(); } catch (err) {}
+        break;
+
+      case 'open-post':
+        openPost(el.getAttribute('data-id'));
+        break;
+
+      case 'notice-back':
+        currentPostId = null;
+        confirmNoticeKey = null;
+        clearTimeout(confirmNoticeTimer);
+        setNoticeView('list');
+        break;
+
+      case 'select-club':
+        selectClub(el.getAttribute('data-id'));
+        break;
+
+      case 'notice-login':
+        if (isAdmin()) openAdminModal(); else { pendingAfterAuth = null; openAuthModal(); }
+        break;
+
+      case 'admin-logout':
+        adminLogout();
+        break;
+
+      case 'notice-write':
+        if (requireAdmin({ type: 'write' })) openWriteView(null);
+        break;
+
+      case 'notice-edit': {
+        var editId = el.getAttribute('data-id');
+        if (requireAdmin({ type: 'edit', id: editId })) {
+          var ep = findNotice(editId);
+          if (ep) openWriteView(ep);
+        }
+        break;
+      }
+
+      case 'notice-pin-toggle': {
+        if (!isAdmin()) break;
+        var pinId = el.getAttribute('data-id');
+        var np = findNotice(pinId); if (!np) break;
+        var nowPinned = !isPinned(np);
+        lsSet('ct27_notice_pin_' + pinId, nowPinned ? '1' : '0');
+        renderDetail(findNotice(pinId));
+        renderNoticeList();
+        toast(nowPinned ? '필독 공지로 지정했어요' : '필독 공지를 해제했어요');
+        break;
+      }
+
+      case 'notice-delete': {
+        if (!isAdmin()) break;
+        var delId = el.getAttribute('data-id');
+        if (confirmNoticeKey !== 'notice:' + delId) {
+          armNoticeConfirm('notice:' + delId);
+          break;
+        }
+        confirmNoticeKey = null;
+        clearTimeout(confirmNoticeTimer);
+        var dp = findNotice(delId);
+        if (!dp) break;
+        if (dp.custom) {
+          lsRemove('ct27_notice_custom_' + delId);
+          lsRemove('ct27_notice_pin_' + delId);
+          lsRemove('ct27_notice_view_' + delId);
+          lsKeys().forEach(function (k) {
+            if (k && k.indexOf('ct27_notice_comment_' + delId + '_') === 0) lsRemove(k);
+          });
+        } else {
+          lsSet('ct27_notice_del_' + delId, '1');
+        }
+        currentPostId = null;
+        setNoticeView('list');
+        toast('게시글을 삭제했어요');
+        break;
+      }
+
+      case 'comment-delete': {
+        if (!isAdmin()) break;
+        var cpid = el.getAttribute('data-post');
+        var ccid = el.getAttribute('data-cid');
+        if (confirmNoticeKey !== 'comment:' + ccid) {
+          armNoticeConfirm('comment:' + ccid);
+          break;
+        }
+        confirmNoticeKey = null;
+        clearTimeout(confirmNoticeTimer);
+        lsRemove('ct27_notice_comment_' + cpid + '_' + ccid);
+        renderDetail(findNotice(cpid));
+        toast('댓글을 삭제했어요');
+        break;
+      }
+
+      case 'game-add':
+        if (requireAdmin({ type: 'game-add' })) openGameModal(null);
+        break;
+
+      case 'game-edit': {
+        var geId = el.getAttribute('data-id');
+        if (requireAdmin({ type: 'game-edit', id: geId })) {
+          var ge = findGame(geId);
+          if (ge) openGameModal(ge);
+        }
+        break;
+      }
+
+      case 'game-delete': {
+        if (!isAdmin()) break;
+        var gdId = el.getAttribute('data-id');
+        if (confirmGameKey !== 'game:' + gdId) {
+          armGameConfirm('game:' + gdId);
+          break;
+        }
+        confirmGameKey = null;
+        clearTimeout(confirmGameTimer);
+        var gd = findGame(gdId);
+        if (!gd) break;
+        if (gd.custom) lsRemove('ct27_game_custom_' + gdId);
+        else lsSet('ct27_game_del_' + gdId, '1');
+        lsRemove('ct27_game_watch_' + gdId);
+        lsRemove('ct27_game_memo_' + gdId);
+        renderSchedule();
+        toast('경기를 삭제했어요');
+        break;
+      }
+
+      case 'game-hv':
+        gameHvFilter = el.getAttribute('data-val') || 'all';
+        renderSchedule();
+        break;
+
+      case 'game-comp':
+        gameCompFilter = el.getAttribute('data-val') || 'all';
+        renderSchedule();
+        break;
+
+      case 'game-watch': {
+        var gwId = el.getAttribute('data-id');
+        var gwVal = el.getAttribute('data-val');
+        var curW = lsGet('ct27_game_watch_' + gwId);
+        if (curW === gwVal) lsRemove('ct27_game_watch_' + gwId);
+        else lsSet('ct27_game_watch_' + gwId, gwVal);
+        updateGameCardUI(gwId);
+        break;
+      }
+    }
+  });
+
+  /* ---------- 경기장 지도 ---------- */
+  var STADIUMS = [
+    { id: 'anyang', tab: 'FC안양', club: 'FC안양', tag: 'HOME', name: '안양종합운동장', addr: '경기 안양시 동안구 평촌대로 389', lat: 37.405329, lng: 126.946514, url: 'https://place.map.kakao.com/11952715', note: '우리의 안방 · 4호선 범계역/안양종합운동장 방면' },
+    { id: 'suwon', tab: '수원삼성', club: '수원삼성블루윙즈', tag: '2027 승격', name: '수원월드컵경기장', addr: '경기 수원시 팔달구 월드컵로 310', lat: 37.286498, lng: 127.036921, url: 'https://place.map.kakao.com/7958497', note: '빅버드 · 2027 K리그1 승격 복귀' },
+    { id: 'suwonfc', tab: '수원FC', club: '수원FC', tag: '2027 승격', name: '수원종합운동장', addr: '경기 수원시 장안구 경수대로 893', lat: 37.297755, lng: 127.011361, url: 'https://place.map.kakao.com/7958665', note: '캐슬파크 · 2027 K리그1 승격 복귀' },
+    { id: 'incheon', tab: '인천', club: '인천유나이티드', tag: '원정', name: '인천축구전용경기장', addr: '인천 제물포구 참외전로 246', lat: 37.466163, lng: 126.643008, url: 'https://place.map.kakao.com/11462023', note: '숭의아레나 · 1호선 도원역 바로 앞' },
+    { id: 'bucheon', tab: '부천', club: '부천FC1995', tag: '원정', name: '부천종합운동장', addr: '경기 부천시 원미구 소사로 482', lat: 37.502549, lng: 126.799010, url: 'https://place.map.kakao.com/7907184', note: '7호선·서해선 부천종합운동장역 인근' },
+    { id: 'daejeon', tab: '대전', club: '대전하나시티즌', tag: '원정', name: '대전월드컵경기장', addr: '대전 유성구 월드컵대로 32', lat: 36.365171, lng: 127.325139, url: 'https://place.map.kakao.com/7830463', note: '퍼플아레나 · 대전 1호선 월드컵경기장역' },
+    { id: 'gangwon_gn', tab: '강원(강릉)', club: '강원FC', tag: '원정', name: '강릉하이원아레나', addr: '강원특별자치도 강릉시 종합운동장길 69', lat: 37.773653, lng: 128.897571, url: 'https://place.map.kakao.com/11314885', note: '강원FC 강릉 홈구장' },
+    { id: 'gangwon_cc', tab: '강원(춘천)', club: '강원FC', tag: '원정', name: '춘천송암스포츠타운', addr: '강원특별자치도 춘천시 스포츠타운길 111', lat: 37.853515, lng: 127.685792, url: 'https://place.map.kakao.com/25036339', note: '강원FC 춘천 홈구장' },
+    { id: 'jeonbuk', tab: '전북', club: '전북현대', tag: '원정', name: '전주월드컵경기장', addr: '전북특별자치도 전주시 덕진구 기린대로 1055', lat: 35.868147, lng: 127.064498, url: 'https://place.map.kakao.com/8540309', note: '전주성' },
+    { id: 'daegu', tab: '대구', club: '대구FC', tag: '2027 승격', name: '대구iM뱅크파크', addr: '대구 북구 고성로 191', lat: 35.881249, lng: 128.588243, url: 'https://place.map.kakao.com/7816505', note: '대팍 · 2027 K리그1 승격 복귀' },
+    { id: 'pohang', tab: '포항', club: '포항스틸러스', tag: '원정', name: '포항스틸야드', addr: '경북 포항시 남구 동해안로6213번길 20', lat: 35.997722, lng: 129.384415, url: 'https://place.map.kakao.com/8124613', note: '국내 최초 축구전용구장' },
+    { id: 'ulsan', tab: '울산', club: '울산HD', tag: '원정', name: '울산문수축구경기장', addr: '울산 남구 문수로 44', lat: 35.535284, lng: 129.259536, url: 'https://place.map.kakao.com/8032076', note: '문수경기장' },
+    { id: 'gwangju', tab: '광주', club: '광주FC', tag: '원정', name: '광주월드컵경기장', addr: '전남광주통합특별시 서구 금화로 240', lat: 35.133682, lng: 126.874895, url: 'https://place.map.kakao.com/8194133', note: '빛고을 원정' },
+    { id: 'jeju', tab: '제주', club: '제주SKFC', tag: '원정', name: '제주월드컵경기장', addr: '제주특별자치도 서귀포시 월드컵로 33', lat: 33.246152, lng: 126.509381, url: 'https://place.map.kakao.com/9406393', note: '서귀포 원정' },
+    { id: 'bukpae', tab: '북패', club: '북패', tag: '원정', name: '서울월드컵경기장', addr: '서울 마포구 월드컵로 240', lat: 37.568250, lng: 126.897244, url: 'https://place.map.kakao.com/11512288', note: '6호선 월드컵경기장역' }
+  ];
+  var currentClubId = 'anyang';
+  function renderClubTabs() {
+    var box = $('clubTabs'); if (!box) return;
+    box.innerHTML = STADIUMS.map(function (s) {
+      var on = s.id === currentClubId;
+      var dot = s.tag === '2027 승격' ? '<span class="up-dot">승격</span>' : '';
+      return '<button type="button" class="club-tab' + (on ? ' active' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-action="select-club" data-id="' + esc(s.id) + '">' + esc(s.tab) + dot + '</button>';
+    }).join('');
+  }
+  function selectClub(id) {
+    var st = null;
+    for (var i = 0; i < STADIUMS.length; i++) if (STADIUMS[i].id === id) { st = STADIUMS[i]; break; }
+    if (!st) st = STADIUMS[0];
+    currentClubId = st.id;
+    renderClubTabs();
+    var stClub = $('stClub'), stName = $('stName'), stAddr = $('stAddr'), stNote = $('stNote'), frame = $('stadiumMapFrame');
+    var stNaver = $('stNaver'), stKakao = $('stKakao'), stGoogle = $('stGoogle');
+    if (stClub) stClub.innerHTML = '<span>' + esc(st.club) + '</span><span class="stadium-tag">' + esc(st.tag) + '</span>';
+    if (stName) stName.textContent = st.name;
+    if (stAddr) stAddr.textContent = st.addr;
+    if (stNote) stNote.textContent = st.note;
+    if (stNaver) stNaver.setAttribute('href', 'https://map.naver.com/p/search/' + encodeURIComponent(st.name));
+    if (stKakao) stKakao.setAttribute('href', st.url);
+    if (stGoogle) stGoogle.setAttribute('href', 'https://www.google.com/maps/search/?api=1&query=' + st.lat.toFixed(6) + ',' + st.lng.toFixed(6));
+    var src = 'https://maps.google.com/maps?q=' + st.lat.toFixed(6) + ',' + st.lng.toFixed(6) + '&z=15&output=embed';
+    if (frame && frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+  }
+
+  /* ---------- 모달 배경 클릭·ESC ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.modal-layer'), function (layer) {
+    layer.addEventListener('mousedown', function (e) {
+      if (e.target === layer) closeModal(layer);
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && openModalEl) closeModal(openModalEl);
+  });
+
+  /* ---------- 탭 ---------- */
+  var currentTab = 'notice';
+  function switchTab(name) {
+    if (name !== 'notice' && name !== 'schedule' && name !== 'map' && name !== 'sns') name = 'notice';
+    currentTab = name;
+    Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    ssSet('ct27_tab', name);
+    if (name === 'schedule') updateNextInfo();
+    scrollTop();
+  }
+
+  /* ---------- 토스트 ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast'); if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- 시작 ---------- */
+  function init() {
+    updateAdminUI();
+    renderNoticeList();
+    renderSchedule();
+    selectClub(currentClubId);
+    var savedTab = ssGet('ct27_tab');
+    switchTab(savedTab === 'schedule' || savedTab === 'map' || savedTab === 'sns' ? savedTab : 'notice');
+    setInterval(function () { updateNextInfo(); }, 60000);
+  }
+  init();
+})();
+</script>
+</body>
+</html>

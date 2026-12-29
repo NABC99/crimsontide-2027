@@ -554,9 +554,22 @@ a { color: inherit; }
 .aux-link:active { background: var(--fill); }
 
 /* ---------- map panel ---------- */
+.club-tabs-wrap {
+  display: flex; align-items: center; gap: 6px; padding: 2px 0 12px;
+}
+.club-nav-btn {
+  flex: none; width: 34px; height: 34px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-sm); transition: background .14s ease, opacity .14s ease;
+}
+.club-nav-btn:hover { background: var(--fill); }
+.club-nav-btn:active { transform: scale(.96); }
+.club-nav-btn svg { width: 16px; height: 16px; }
 .club-tabs {
-  display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  flex: 1; min-width: 0;
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px 0;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
 }
 .club-tabs::-webkit-scrollbar { display: none; }
 .club-tab {
@@ -923,7 +936,15 @@ a { color: inherit; }
         </div>
       </div>
 
-      <div class="club-tabs" id="clubTabs" role="tablist" aria-label="K리그1 구단 선택"></div>
+      <div class="club-tabs-wrap">
+        <button type="button" class="club-nav-btn" data-action="club-scroll" data-dir="-1" aria-label="이전 구단 보기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 9 12l6 6"/></svg>
+        </button>
+        <div class="club-tabs" id="clubTabs" role="tablist" aria-label="K리그1 구단 선택"></div>
+        <button type="button" class="club-nav-btn" data-action="club-scroll" data-dir="1" aria-label="다음 구단 보기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
 
       <article class="stadium-card">
         <div class="stadium-head">
@@ -2224,6 +2245,13 @@ a { color: inherit; }
       case 'select-club':
         selectClub(el.getAttribute('data-id'));
         break;
+
+      case 'club-scroll': {
+        var box = $('clubTabs');
+        var dir = parseInt(el.getAttribute('data-dir') || '1', 10);
+        if (box) box.scrollBy({ left: dir * 240, behavior: 'smooth' });
+        break;
+      }
 
       case 'notice-login':
         if (isAdmin()) openAdminModal(); else { pendingAfterAuth = null; openAuthModal(); }

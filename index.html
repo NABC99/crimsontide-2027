@@ -892,17 +892,23 @@ a { color: inherit; }
   letter-spacing: .08em;
   color: #FCA5A5;
 }
-.led-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #EF4444;
-  box-shadow: 0 0 8px #EF4444, 0 0 2px #FEE2E2;
-  animation: ct27LedBlink 1.4s ease-in-out infinite;
+.led-wave {
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1;
+  animation: ct27WaveGlow 1.5s ease-in-out infinite;
 }
-@keyframes ct27LedBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .45; }
+@keyframes ct27WaveGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 6px rgb(96 165 250 / .95)) drop-shadow(0 0 12px rgb(224 242 254 / .75)) brightness(1.18);
+  }
+  50% {
+    opacity: .68;
+    transform: scale(0.93);
+    filter: drop-shadow(0 0 2px rgb(59 130 246 / .35)) brightness(0.95);
+  }
 }
 .led-viewport {
   flex: 1;
@@ -952,7 +958,7 @@ a { color: inherit; }
 </header>
 
 <div class="led-bar" id="ledBar" aria-label="전광판 문구">
-  <span class="led-badge" aria-hidden="true"><span class="led-dot"></span>LIVE</span>
+  <span class="led-badge" aria-hidden="true"><span class="led-wave">🌊</span></span>
   <div class="led-viewport">
     <div class="led-track" id="ledTrack"><span class="led-text" id="ledText">FC안양 서포터즈 CRIMSONTIDE 2027 · 함께 울리고 함께 승리하자!</span></div>
   </div>

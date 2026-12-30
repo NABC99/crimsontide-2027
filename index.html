@@ -16,18 +16,21 @@
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async function(OneSignal) {
+    window.__ct27OS = OneSignal;
     try {
       await OneSignal.init({
         appId: "d375a2e4-6c9d-43fe-b732-965bcff6591b",
-        serviceWorkerPath: "crimsontide-2027/OneSignalSDKWorker.js",
+        serviceWorkerPath: "/crimsontide-2027/OneSignalSDKWorker.js",
         serviceWorkerParam: { scope: "/crimsontide-2027/" },
         notifyButton: { enable: false }
       });
+      window.__ct27OSReady = true;
       if (window.__ct27UpdatePushBtn) window.__ct27UpdatePushBtn(OneSignal);
       OneSignal.User.PushSubscription.addEventListener("change", function() {
         if (window.__ct27UpdatePushBtn) window.__ct27UpdatePushBtn(OneSignal);
       });
     } catch (e) {
+      window.__ct27OSErr = (e && e.message) ? e.message : String(e);
       console.warn("OneSignal init:", e);
     }
   });
@@ -2660,6 +2663,19 @@ a { color: inherit; }
 (function() {
   var btn = document.getElementById('pushSubBtn');
   if (!btn) return;
+  function localToast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.className = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__ct27ToastTimer);
+    window.__ct27ToastTimer = setTimeout(function() { el.classList.remove('show'); }, 3000);
+  }
   function setBtnLabel(text, active) {
     var span = btn.querySelector('span');
     if (span) span.textContent = text;
@@ -2673,21 +2689,44 @@ a { color: inherit; }
       setBtnLabel(optedIn ? '알림 켜짐' : '알림 받기', optedIn);
     } catch (e) {}
   };
-  btn.addEventListener('click', function() {
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    window.OneSignalDeferred.push(async function(OneSignal) {
+  btn.addEventListener('click', async function() {
+    if (typeof Notification === 'undefined') {
+      localToast('이 브라우저에서는 푸시 알림을 지원하지 않아요.');
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      localToast('알림이 차단돼 있어요. 브라우저/앱 설정에서 알림을 허용해 주세요.');
+      return;
+    }
+    if (window.__ct27OSErr) {
+      localToast('알림 연결 오류: ' + window.__ct27OSErr);
+      return;
+    }
+    localToast('알림 설정을 불러오는 중...');
+    var runSub = async function(OneSignal) {
       try {
         var optedIn = OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn;
         if (optedIn) {
-          if (typeof showToast === 'function') showToast('이미 새 공지 알림이 켜져 있어요.');
+          localToast('이미 새 공지 알림이 켜져 있어요.');
           return;
         }
         await OneSignal.Notifications.requestPermission();
+        if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+          await OneSignal.User.PushSubscription.optIn();
+        }
         if (window.__ct27UpdatePushBtn) window.__ct27UpdatePushBtn(OneSignal);
+        var nowOpted = !!(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
+        localToast(nowOpted ? '새 공지 알림이 켜졌어요!' : '브라우저 알림 허용을 눌러 주세요.');
       } catch (e) {
-        if (typeof showToast === 'function') showToast('브라우저 설정에서 알림을 허용해 주세요.');
+        localToast('알림 설정 실패: ' + ((e && e.message) ? e.message : '브라우저 설정에서 알림을 허용해 주세요.'));
       }
-    });
+    };
+    if (window.__ct27OS && window.__ct27OSReady) {
+      await runSub(window.__ct27OS);
+    } else {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(runSub);
+    }
   });
 })();
 </script>

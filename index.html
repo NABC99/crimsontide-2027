@@ -1384,7 +1384,7 @@ a { color: inherit; }
   var noticeCount = $('noticeCount');
 
   function isAdmin() { return ssGet('ct27_admin_session') === '1'; }
-  function adminName() { return lsGet('ct27_admin_name') || '운영진'; }
+  function adminName() { return lsGet('ct27_admin_name') || '관리자'; }
   function currentPin() { return lsGet('ct27_admin_pin') || '2027'; }
 
   function updateAdminUI() {
@@ -1475,7 +1475,7 @@ a { color: inherit; }
         (cmt > 0 ? '<span class="post-row-cmt">(' + cmt + ')</span>' : '') +
       '</span>' +
       '<span class="post-row-meta">' +
-        '<span class="post-row-author">' + esc(p.author) + (p.admin ? '<span class="staff-badge">운영진</span>' : '') + '</span>' +
+        '<span class="post-row-author">' + (p.admin && (p.author === '운영진' || p.author === '관리자') ? '<span class="staff-badge">관리자</span>' : esc(p.author) + (p.admin ? '<span class="staff-badge">관리자</span>' : '')) + '</span>' +
         '<span class="sep">·</span><span>' + esc(p.dateShort) + '</span>' +
         '<span class="sep">·</span><span>조회 ' + views + '</span>' +
       '</span>' +
@@ -1529,7 +1529,7 @@ a { color: inherit; }
       (pinned ? '<span class="pin-badge">' + ICON.pin + '필독</span>' : '') + '</div>';
     html += '<h2 class="post-view-title">' + esc(p.title) + '</h2>';
     html += '<div class="post-view-meta">' +
-      '<span class="view-author">' + esc(p.author) + (p.admin ? '<span class="staff-badge">운영진</span>' : '') + '</span>' +
+      '<span class="view-author">' + (p.admin && (p.author === '운영진' || p.author === '관리자') ? '<span class="staff-badge">관리자</span>' : esc(p.author) + (p.admin ? '<span class="staff-badge">관리자</span>' : '')) + '</span>' +
       '<span class="sep">·</span><span>' + esc(p.dateFull) + '</span>' +
       '<span class="sep">·</span><span>조회 ' + views + '</span></div>';
     html += '<div class="post-view-body">' + esc(p.body) + '</div>';
@@ -1552,7 +1552,7 @@ a { color: inherit; }
     if (comments.length === 0) html += '<li class="comment-empty">첫 댓글을 남겨 보세요.</li>';
     comments.forEach(function (c) {
       html += '<li class="comment-item"><div class="comment-head">' +
-        '<b>' + esc(c.author) + '</b>' + (c.admin ? '<span class="staff-badge">운영진</span>' : '') +
+        (c.admin && (c.author === '운영진' || c.author === '관리자') ? '<span class="staff-badge">관리자</span>' : '<b>' + esc(c.author) + '</b>' + (c.admin ? '<span class="staff-badge">관리자</span>' : '')) +
         '<span class="comment-time">' + esc(c.timeLabel) + '</span>';
       if (admin && c.stored) {
         var cd = confirmNoticeKey === 'comment:' + c.id;

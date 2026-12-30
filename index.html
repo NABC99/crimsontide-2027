@@ -12,6 +12,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CRIMSONTIDE">
 <meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.init({
+        appId: "d375a2e4-6c9d-43fe-b732-965bcff6591b",
+        serviceWorkerPath: "crimsontide-2027/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/crimsontide-2027/" },
+        notifyButton: { enable: false }
+      });
+      if (window.__ct27UpdatePushBtn) window.__ct27UpdatePushBtn(OneSignal);
+      OneSignal.User.PushSubscription.addEventListener("change", function() {
+        if (window.__ct27UpdatePushBtn) window.__ct27UpdatePushBtn(OneSignal);
+      });
+    } catch (e) {
+      console.warn("OneSignal init:", e);
+    }
+  });
+</script>
 <style>
 /*
   A look of its own — 후보 세 가지:
@@ -864,6 +884,10 @@ a { color: inherit; }
             <p class="sub">FC안양 서포터즈 CRIMSONTIDE 공식 게시판</p>
           </div>
           <div class="head-actions">
+            <button type="button" class="admin-btn" id="pushSubBtn" aria-label="새 공지 푸시 알림 받기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span>알림 받기</span>
+            </button>
             <button type="button" class="admin-btn" id="adminBtn" data-action="notice-login" aria-label="운영진 인증 또는 설정">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>
               <span>운영진 인증</span>
@@ -2630,6 +2654,41 @@ a { color: inherit; }
     setInterval(function () { updateNextInfo(); }, 60000);
   }
   init();
+})();
+</script>
+<script>
+(function() {
+  var btn = document.getElementById('pushSubBtn');
+  if (!btn) return;
+  function setBtnLabel(text, active) {
+    var span = btn.querySelector('span');
+    if (span) span.textContent = text;
+    btn.style.borderColor = active ? 'var(--purple)' : '';
+    btn.style.color = active ? 'var(--purple-ink)' : '';
+    btn.style.background = active ? 'var(--purple-soft)' : '';
+  }
+  window.__ct27UpdatePushBtn = function(OneSignal) {
+    try {
+      var optedIn = !!(OneSignal && OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
+      setBtnLabel(optedIn ? '알림 켜짐' : '알림 받기', optedIn);
+    } catch (e) {}
+  };
+  btn.addEventListener('click', function() {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        var optedIn = OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn;
+        if (optedIn) {
+          if (typeof showToast === 'function') showToast('이미 새 공지 알림이 켜져 있어요.');
+          return;
+        }
+        await OneSignal.Notifications.requestPermission();
+        if (window.__ct27UpdatePushBtn) window.__ct27UpdatePushBtn(OneSignal);
+      } catch (e) {
+        if (typeof showToast === 'function') showToast('브라우저 설정에서 알림을 허용해 주세요.');
+      }
+    });
+  });
 })();
 </script>
 </body>

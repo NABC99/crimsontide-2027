@@ -860,6 +860,81 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- stadium LED ticker bar ---------- */
+.led-bar {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(rgb(255 255 255 / .055) 1px, transparent 1px) 0 0 / 5px 5px,
+    linear-gradient(180deg, #120919 0%, #09050D 100%);
+  border-top: 1px solid rgb(196 181 253 / .22);
+  border-bottom: 1px solid rgb(185 28 28 / .55);
+  box-shadow: inset 0 1px 8px rgb(0 0 0 / .65), 0 2px 10px rgb(0 0 0 / .28);
+  height: 36px;
+  display: flex;
+  align-items: center;
+}
+.led-badge {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 10px 0 12px;
+  background: linear-gradient(90deg, #140A1C 72%, rgb(20 10 28 / 0) 100%);
+  font-family: 'Barlow Condensed', Pretendard, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: #FCA5A5;
+}
+.led-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #EF4444;
+  box-shadow: 0 0 8px #EF4444, 0 0 2px #FEE2E2;
+  animation: ct27LedBlink 1.4s ease-in-out infinite;
+}
+@keyframes ct27LedBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+.led-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+.led-track {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+  padding-left: 100%;
+  animation: ct27LedScroll 18s linear infinite;
+}
+.led-text {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  color: #FDE68A;
+  text-shadow: 0 0 6px rgb(251 191 36 / .55), 0 0 14px rgb(245 158 11 / .28);
+  padding-right: 28px;
+}
+.led-bar.is-admin { cursor: pointer; }
+.led-bar.is-admin:active { filter: brightness(1.12); }
+.led-bar:hover .led-track { animation-play-state: paused; }
+@keyframes ct27LedScroll {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-100%, 0, 0); }
+}
 </style>
 </head>
 <body>
@@ -875,6 +950,13 @@ a { color: inherit; }
     <div class="masthead-next" id="mastheadNext">2027 시즌 일정 <b>발표 대기</b></div>
   </div>
 </header>
+
+<div class="led-bar" id="ledBar" aria-label="전광판 문구">
+  <span class="led-badge" aria-hidden="true"><span class="led-dot"></span>LIVE</span>
+  <div class="led-viewport">
+    <div class="led-track" id="ledTrack"><span class="led-text" id="ledText">FC안양 서포터즈 CRIMSONTIDE 2027 · 함께 울리고 함께 승리하자!</span></div>
+  </div>
+</div>
 
 <div class="app">
   <main>
@@ -1992,6 +2074,16 @@ a { color: inherit; }
       </button>
     </div>
     <p class="modal-desc">운영진 인증이 완료되었습니다. 인증된 세션 동안 글쓰기·수정·삭제·필독 고정, 작성자 이름과 PIN 변경이 가능합니다.</p>
+    <form id="adminLedForm" novalidate>
+      <div class="field">
+        <label for="admLedText">LED 전광판 문구 (우→좌 흐르는 배너)</label>
+        <div class="inline-form">
+          <input id="admLedText" type="text" maxlength="120" placeholder="예: 이번 주말 원정 버스 오후 2시 출발!" autocomplete="off">
+          <button type="submit" class="btn-small">문구 저장</button>
+        </div>
+      </div>
+      <p class="form-error" id="admLedErr" role="alert" hidden></p>
+    </form>
     <form id="adminNameForm" novalidate>
       <div class="field">
         <label for="admName">작성자 이름 (게시글·댓글에 표시)</label>
@@ -2209,6 +2301,7 @@ a { color: inherit; }
       adminBtn.innerHTML = ICON.lock + '<span>운영진 인증</span>';
       adminBtn.setAttribute('aria-label', '운영진 인증');
     }
+    if (typeof renderLedBar === 'function') renderLedBar();
   }
 
   function copyShallow(o) {
@@ -2918,6 +3011,24 @@ a { color: inherit; }
   }
 
   var authForm = $('authForm'), authPin = $('authPin'), authErr = $('authErr');
+  var BASE_LED_TEXT = "FC안양 서포터즈 CRIMSONTIDE 2027 · 함께 울리고 함께 승리하자!";
+  var ledBar = $('ledBar'), ledTrack = $('ledTrack'), ledTextEl = $('ledText');
+  var adminLedForm = $('adminLedForm'), admLedText = $('admLedText'), admLedErr = $('admLedErr');
+  function getLedText() {
+    return BASE_LED_TEXT;
+  }
+  function renderLedBar() {
+    if (!ledTextEl || !ledTrack) return;
+    var txt = getLedText();
+    ledTextEl.textContent = txt;
+    var sec = Math.max(12, Math.min(34, Math.round(txt.length * 0.42)));
+    ledTrack.style.animationDuration = sec + 's';
+    if (ledBar) {
+      var adminOn = isAdmin();
+      ledBar.classList.toggle('is-admin', adminOn);
+      ledBar.setAttribute('title', adminOn ? '탭하여 전광판 문구 수정' : '');
+    }
+  }
   var adminNameForm = $('adminNameForm'), admName = $('admName'), admNameErr = $('admNameErr');
   var adminPinForm = $('adminPinForm'), admPin = $('admPin'), admPinErr = $('admPinErr');
 
@@ -2940,6 +3051,8 @@ a { color: inherit; }
   }
   function openAdminModal() {
     showErr(admNameErr, ''); showErr(admPinErr, '');
+    if (admLedErr) showErr(admLedErr, '');
+    if (admLedText) admLedText.value = getLedText();
     admName.value = adminName();
     admPin.value = '';
     openModal('adminModal');
@@ -2981,6 +3094,26 @@ a { color: inherit; }
     if (!p && currentTab === 'schedule') renderSchedule();
   });
 
+  if (adminLedForm) {
+    adminLedForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!isAdmin()) { closeModal(openModalEl); return; }
+      var txt = (admLedText.value || '').trim();
+      if (!txt) { showErr(admLedErr, '전광판에 띄울 문구를 입력해 주세요.'); admLedText.focus(); return; }
+      if (txt.length > 120) { showErr(admLedErr, '120자 이내로 입력해 주세요.'); return; }
+      BASE_LED_TEXT = txt;
+      showErr(admLedErr, '');
+      renderLedBar();
+      toast('LED 전광판 문구를 저장했어요');
+    });
+  }
+  if (ledBar) {
+    ledBar.addEventListener('click', function () {
+      if (!isAdmin()) return;
+      openAdminModal();
+      setTimeout(function () { try { if (admLedText) admLedText.focus(); } catch (err) {} }, 80);
+    });
+  }
   adminNameForm.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!isAdmin()) { closeModal(openModalEl); return; }
@@ -3394,6 +3527,7 @@ a { color: inherit; }
   /* ---------- 시작 ---------- */
   function init() {
     updateAdminUI();
+    renderLedBar();
     renderNoticeList();
     renderSchedule();
     selectClub(currentClubId);

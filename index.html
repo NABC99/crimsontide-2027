@@ -1415,31 +1415,7 @@ a { color: inherit; }
 
   function loadNotices() {
     var out = [];
-    var custom = [];
-    lsKeys().forEach(function (k) {
-      if (k && k.indexOf('ct27_notice_custom_') === 0) {
-        var raw = lsGet(k); if (!raw) return;
-        try {
-          var o = JSON.parse(raw);
-          if (o && o.id && o.title) custom.push(o);
-        } catch (e) {}
-      }
-    });
-    custom.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-    custom.forEach(function (o) {
-      if (lsGet('ct27_notice_del_' + o.id) === '1') return;
-      var c = {
-        id: o.id, cat: o.cat || '시즌', title: o.title, body: o.body || '',
-        author: o.author || '운영진', admin: o.admin !== false,
-        createdAt: o.createdAt || 0, custom: true
-      };
-      c.dateShort = fmtDateShort(c.createdAt || Date.now());
-      c.dateFull = fmtDateTime(c.createdAt || Date.now());
-      c.viewsBase = 0; c.pinnedDefault = false; c.comments = [];
-      out.push(c);
-    });
     BASE_NOTICES.forEach(function (bn) {
-      if (lsGet('ct27_notice_del_' + bn.id) === '1') return;
       var n = copyShallow(bn);
       n.custom = false;
       n.pinnedDefault = !!bn.pinned;
@@ -1447,18 +1423,6 @@ a { color: inherit; }
       n.dateFull = bn.dateFull;
       n.viewsBase = bn.views || 0;
       n.comments = bn.comments || [];
-      var editRaw = lsGet('ct27_notice_edit_' + bn.id);
-      if (editRaw) {
-        try {
-          var eo = JSON.parse(editRaw);
-          if (eo) {
-            if (eo.cat) n.cat = eo.cat;
-            if (eo.title) n.title = eo.title;
-            if (eo.body != null) n.body = eo.body;
-            if (eo.updatedAt) { n.dateShort = fmtDateShort(eo.updatedAt); n.dateFull = fmtDateTime(eo.updatedAt); }
-          }
-        } catch (e) {}
-      }
       out.push(n);
     });
     return out;

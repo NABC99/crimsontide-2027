@@ -419,6 +419,69 @@ a { color: inherit; }
 .editor-wrap { position: relative; }
 .editor-count { position: absolute; right: 13px; bottom: 9px; font-size: 11.5px; color: var(--quiet); pointer-events: none; }
 .write-actions { display: flex; gap: 8px; margin-top: 14px; }
+/* ---------- notice photos ---------- */
+.post-row-img {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 700; color: var(--purple, #6D28D9);
+  background: var(--purple-soft, rgba(109,40,217,0.1));
+  border-radius: 6px; padding: 1px 5px; margin-left: 4px; flex: 0 0 auto;
+}
+.post-view-images {
+  display: flex; flex-direction: column; gap: 10px;
+  margin: 4px 0 18px;
+}
+.post-view-img-btn {
+  display: block; width: 100%; padding: 0; border: 1px solid var(--line);
+  border-radius: 12px; overflow: hidden; background: var(--surface, #f8f8fa);
+  cursor: pointer;
+}
+.post-view-img-btn img {
+  display: block; width: 100%; height: auto; max-height: 540px; object-fit: contain;
+  background: #111;
+}
+.nw-photo-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.nw-photo-count { font-size: 12px; font-weight: 700; color: var(--quiet); }
+.nw-photo-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 10px;
+  border: 1.5px dashed var(--line); background: var(--surface, #f8f8fa);
+  color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+  width: 100%;
+}
+.nw-photo-btn:active { transform: scale(0.99); }
+.nw-photo-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.nw-photo-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+}
+.nw-photo-item {
+  position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--line); background: #111;
+}
+.nw-photo-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nw-photo-del {
+  position: absolute; top: 4px; right: 4px; width: 28px; height: 28px;
+  border-radius: 50%; border: none; background: rgba(0,0,0,0.68); color: #fff;
+  font-size: 16px; line-height: 1; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.nw-photo-hint { font-size: 12px; color: var(--quiet); margin: 4px 0 0; }
+.img-lightbox {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.92);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.img-lightbox[hidden] { display: none !important; }
+.img-lightbox img {
+  max-width: 100%; max-height: 88vh; border-radius: 10px; object-fit: contain;
+}
+.img-lightbox-close {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px;
+  width: 44px; height: 44px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,0.18); color: #fff; font-size: 24px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
 
 /* ---------- schedule ---------- */
 .sched-notice {
@@ -1033,6 +1096,18 @@ a { color: inherit; }
               <textarea id="nwBody" class="body-input" maxlength="4000" placeholder="본문을 입력하세요.&#10;줄바꿈은 그대로 게시글에 표시됩니다."></textarea>
               <span class="editor-count" id="nwCount">0자</span>
             </div>
+          </div>
+          <div class="field">
+            <div class="nw-photo-head">
+              <label for="nwImages" class="field-label" style="margin:0;">사진 첨부 (최대 5장)</label>
+              <span class="nw-photo-count" id="nwImgCount">0 / 5</span>
+            </div>
+            <input id="nwImages" type="file" accept="image/*" multiple hidden>
+            <button type="button" class="nw-photo-btn" id="nwImgAddBtn" data-action="nw-img-pick">
+              <span>📷 사진 추가 (갤러리 · 카메라)</span>
+            </button>
+            <div class="nw-photo-grid" id="nwImgGrid" hidden></div>
+            <p class="nw-photo-hint" id="nwImgHint">자동으로 용량을 줄여(가로 900px 안팎) 저장돼요.</p>
           </div>
           <p class="form-error" id="nwErr" role="alert" hidden></p>
           <div class="write-actions">
@@ -2041,6 +2116,11 @@ a { color: inherit; }
   </button>
 </nav>
 
+<div class="img-lightbox" id="imgLightbox" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button type="button" class="img-lightbox-close" data-action="lightbox-close" aria-label="닫기">×</button>
+  <img id="imgLightboxPic" src="" alt="첨부 사진 확대 보기">
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ===================== 운영진 인증 모달 ===================== -->
@@ -2372,13 +2452,121 @@ a { color: inherit; }
     return out;
   }
 
+  var MAX_NOTICE_IMAGES = 5;
+  var nwDraftImages = [];
+
+  function loadNoticeImages(p) {
+    if (!p) return [];
+    var out = [];
+    if (Array.isArray(p.images) && p.images.length) {
+      p.images.forEach(function (u) { if (u) out.push(u); });
+    }
+    var prefix = 'ct27_notice_img_' + p.id + '_';
+    var stored = [];
+    lsKeys().forEach(function (k) {
+      if (k && k.indexOf(prefix) === 0) {
+        var idx = parseInt(k.slice(prefix.length), 10);
+        var val = lsGet(k);
+        if (val) stored.push({ idx: isNaN(idx) ? 99 : idx, val: val });
+      }
+    });
+    if (stored.length) {
+      stored.sort(function (a, b) { return a.idx - b.idx; });
+      return stored.map(function (it) { return it.val; });
+    }
+    return out;
+  }
+
+  function removeNoticeImagesFromLS(postId) {
+    var prefix = 'ct27_notice_img_' + postId + '_';
+    lsKeys().forEach(function (k) {
+      if (k && k.indexOf(prefix) === 0) lsRemove(k);
+    });
+  }
+
+  function saveNoticeImagesToLS(postId, arr) {
+    removeNoticeImagesFromLS(postId);
+    (arr || []).slice(0, MAX_NOTICE_IMAGES).forEach(function (dataUrl, i) {
+      if (dataUrl && dataUrl.indexOf('data:image/') === 0) {
+        lsSet('ct27_notice_img_' + postId + '_' + i, dataUrl);
+      }
+    });
+  }
+
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('파일을 읽지 못했습니다.')); };
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('이미지를 불러오지 못했습니다.')); };
+        img.onload = function () {
+          var maxSide = 900;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+            else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          var quality = 0.72;
+          var out = canvas.toDataURL('image/jpeg', quality);
+          if (out.length > 260000) out = canvas.toDataURL('image/jpeg', 0.58);
+          resolve(out);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderDraftImages() {
+    var grid = $('nwImgGrid'), cnt = $('nwImgCount'), btn = $('nwImgAddBtn');
+    if (!grid || !cnt || !btn) return;
+    cnt.textContent = nwDraftImages.length + ' / ' + MAX_NOTICE_IMAGES;
+    btn.disabled = nwDraftImages.length >= MAX_NOTICE_IMAGES;
+    if (!nwDraftImages.length) {
+      grid.hidden = true;
+      grid.innerHTML = '';
+      return;
+    }
+    grid.hidden = false;
+    grid.innerHTML = nwDraftImages.map(function (src, i) {
+      return '<div class="nw-photo-item">' +
+        '<img src="' + esc(src) + '" alt="첨부 사진 ' + (i + 1) + '">' +
+        '<button type="button" class="nw-photo-del" data-action="nw-img-del" data-idx="' + i + '" aria-label="사진 삭제">×</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openLightbox(src) {
+    var lb = $('imgLightbox'), pic = $('imgLightboxPic');
+    if (!lb || !pic || !src) return;
+    pic.src = src;
+    lb.hidden = false;
+  }
+
+  function closeLightbox() {
+    var lb = $('imgLightbox'), pic = $('imgLightboxPic');
+    if (!lb || !pic) return;
+    lb.hidden = true;
+    pic.src = '';
+  }
+
   function postRowTemplate(p, pinned) {
     var cmt = loadNoticeComments(p).length;
     var views = getViews(p);
+    var imgs = loadNoticeImages(p);
     return '<button type="button" class="post-row' + (pinned ? ' is-pinned' : '') + '" data-action="open-post" data-id="' + esc(p.id) + '">' +
       '<span class="post-row-main">' +
         (pinned ? '<span class="pin-badge">' + ICON.pin + '필독</span>' : '') +
         '<span class="post-row-title">' + esc(p.title) + '</span>' +
+        (imgs.length > 0 ? '<span class="post-row-img" aria-label="사진 ' + imgs.length + '장">📷' + (imgs.length > 1 ? ' ' + imgs.length : '') + '</span>' : '') +
         (cmt > 0 ? '<span class="post-row-cmt">(' + cmt + ')</span>' : '') +
       '</span>' +
       '<span class="post-row-meta">' +
@@ -2440,6 +2628,16 @@ a { color: inherit; }
       '<span class="sep">·</span><span>' + esc(p.dateFull) + '</span>' +
       '<span class="sep">·</span><span>조회 ' + views + '</span></div>';
     html += '<div class="post-view-body">' + esc(p.body) + '</div>';
+    var detailImgs = loadNoticeImages(p);
+    if (detailImgs.length) {
+      html += '<div class="post-view-images">';
+      detailImgs.forEach(function (src, i) {
+        html += '<button type="button" class="post-view-img-btn" data-action="lightbox-open" data-src="' + esc(src) + '" aria-label="사진 ' + (i + 1) + ' 크게 보기">' +
+          '<img src="' + esc(src) + '" alt="첨부 사진 ' + (i + 1) + '" loading="lazy">' +
+        '</button>';
+      });
+      html += '</div>';
+    }
     if (admin) {
       var isConfirm = confirmNoticeKey === 'notice:' + p.id;
       html += '<div class="post-view-actions">' +
@@ -2524,6 +2722,8 @@ a { color: inherit; }
     nwPinned.checked = post ? isPinned(post) : false;
     nwTitle.value = post ? post.title : '';
     nwBody.value = post ? post.body : '';
+    nwDraftImages = post ? loadNoticeImages(post).slice(0, MAX_NOTICE_IMAGES) : [];
+    renderDraftImages();
     nwErr.hidden = true; nwErr.textContent = '';
     updateNwCount();
     setNoticeView('write');
@@ -2563,6 +2763,8 @@ a { color: inherit; }
         lsSet('ct27_notice_edit_' + editId, JSON.stringify({ cat: cat, title: title, body: body, updatedAt: Date.now() }));
       }
       lsSet('ct27_notice_pin_' + editId, pinned ? '1' : '0');
+      saveNoticeImagesToLS(editId, nwDraftImages);
+      nwDraftImages = [];
       toast('게시글을 수정했어요');
       currentPostId = editId;
       renderDetail(findNotice(editId));
@@ -2575,6 +2777,8 @@ a { color: inherit; }
         author: adminName(), admin: true, createdAt: now
       }));
       lsSet('ct27_notice_pin_' + id, pinned ? '1' : '0');
+      saveNoticeImagesToLS(id, nwDraftImages);
+      nwDraftImages = [];
       noticeCat = '전체';
       noticeSearch = '';
       noticeSearchInput.value = '';
@@ -3151,6 +3355,37 @@ a { color: inherit; }
     toast('운영진 인증을 해제했어요');
   }
 
+  var nwImagesInput = $('nwImages');
+  if (nwImagesInput) {
+    nwImagesInput.addEventListener('change', function (e) {
+      var files = Array.prototype.slice.call(e.target.files || []);
+      nwImagesInput.value = '';
+      if (!files.length) return;
+      var remain = MAX_NOTICE_IMAGES - nwDraftImages.length;
+      if (remain <= 0) { toast('사진은 최대 5장까지 첨부할 수 있어요'); return; }
+      var take = files.slice(0, remain);
+      if (files.length > remain) toast('최대 5장까지만 추가했어요');
+      var hint = $('nwImgHint');
+      if (hint) hint.textContent = '사진 용량을 줄이는 중…';
+      Promise.all(take.map(compressImageFile)).then(function (urls) {
+        urls.forEach(function (u) {
+          if (nwDraftImages.length < MAX_NOTICE_IMAGES) nwDraftImages.push(u);
+        });
+        renderDraftImages();
+        if (hint) hint.textContent = '자동으로 용량을 줄여(가로 900px 안팎) 저장돼요.';
+      }).catch(function () {
+        if (hint) hint.textContent = '일부 사진을 불러오지 못했어요. 다시 선택해 주세요.';
+        toast('사진을 불러오지 못했어요');
+      });
+    });
+  }
+  var lbEl = $('imgLightbox');
+  if (lbEl) {
+    lbEl.addEventListener('click', function (e) {
+      if (e.target === lbEl) closeLightbox();
+    });
+  }
+
   /* ---------- 글쓰기 폼 ---------- */
   $('noticeWriteForm').addEventListener('submit', handleWriteSubmit);
   nwBody.addEventListener('input', updateNwCount);
@@ -3277,6 +3512,27 @@ a { color: inherit; }
         break;
       }
 
+      case 'nw-img-pick':
+        if (nwImagesInput && nwDraftImages.length < MAX_NOTICE_IMAGES) nwImagesInput.click();
+        break;
+
+      case 'nw-img-del': {
+        var rmIdx = parseInt(el.getAttribute('data-idx'), 10);
+        if (!isNaN(rmIdx) && rmIdx >= 0 && rmIdx < nwDraftImages.length) {
+          nwDraftImages.splice(rmIdx, 1);
+          renderDraftImages();
+        }
+        break;
+      }
+
+      case 'lightbox-open':
+        openLightbox(el.getAttribute('data-src'));
+        break;
+
+      case 'lightbox-close':
+        closeLightbox();
+        break;
+
       case 'notice-pin-toggle': {
         if (!isAdmin()) break;
         var pinId = el.getAttribute('data-id');
@@ -3304,6 +3560,7 @@ a { color: inherit; }
           lsRemove('ct27_notice_custom_' + delId);
           lsRemove('ct27_notice_pin_' + delId);
           lsRemove('ct27_notice_view_' + delId);
+          removeNoticeImagesFromLS(delId);
           lsKeys().forEach(function (k) {
             if (k && k.indexOf('ct27_notice_comment_' + delId + '_') === 0) lsRemove(k);
           });
